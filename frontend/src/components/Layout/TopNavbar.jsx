@@ -116,7 +116,7 @@ export default function TopNavbar({ profile, isDemoMode = false }) {
         </div>
       </div>
     )}
-    <header style={{
+    <header className="brota-dashboard-nav" style={{
       position: 'sticky', top: 0, zIndex: 30,
       background: 'var(--surface)', borderBottom: '1px solid var(--line)',
       height: 66, display: 'flex', alignItems: 'center',
@@ -136,19 +136,20 @@ export default function TopNavbar({ profile, isDemoMode = false }) {
       >
         <img src="/logo-brota.png" alt="Brota" style={{ height: 28, width: 'auto' }} />
         <span style={{
-          fontFamily: "'Bricolage Grotesque',sans-serif", fontWeight: 800,
+          fontFamily: "'Bricolage Grotesque',sans-serif", fontWeight: 700,
           fontSize: 19, color: 'var(--ink)', letterSpacing: '-0.5px',
         }}>BROTA</span>
       </NavLink>
 
       {/* Nav tabs */}
-      <nav style={{ display: 'flex', alignItems: 'center', gap: 4, flex: 1, overflowX: 'auto' }} className="scrollbar-none">
+      <nav style={{ display: 'flex', alignItems: 'center', gap: 4, flex: 1, overflowX: 'auto' }} className="scrollbar-none brota-dashboard-links">
         {[
           // Una cuenta institución no toma el test — arma los cuestionarios
           // que otros toman (ver CLAUDE.md, Rol institucion) — se le saca
           // ese tab puntual, el resto de NAV_ITEMS queda igual para todos.
-          ...NAV_ITEMS.filter(item => !(esInstitucion && item.to === '/dashboard/test')),
+          NAV_ITEMS[0],
           ...(esInstitucion ? [{ to: '/dashboard/institucion', label: 'Mi institución' }] : []),
+          ...NAV_ITEMS.slice(1).filter(item => !(esInstitucion && item.to === '/dashboard/test')),
         ].map(({ to, label, end }) => (
           <NavLink
             key={to}
@@ -173,7 +174,7 @@ export default function TopNavbar({ profile, isDemoMode = false }) {
       </nav>
 
       {/* Acciones derecha */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+      <div className="brota-nav-actions" style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
         {!adminLoading && isAdmin && (
           <NavLink
             to="/dashboard/admin"
@@ -186,7 +187,7 @@ export default function TopNavbar({ profile, isDemoMode = false }) {
               textDecoration: 'none', whiteSpace: 'nowrap',
             })}
           >
-            🛡️ Panel Admin
+            Panel Admin
           </NavLink>
         )}
 
@@ -216,7 +217,9 @@ export default function TopNavbar({ profile, isDemoMode = false }) {
           title={dark ? 'Modo claro' : 'Modo oscuro'}
           style={{ ...iconBtn, background: 'var(--accent-soft)', color: 'var(--accent)' }}
         >
-          {dark ? '☀️' : '🌙'}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            {dark ? <><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></> : <path d="M20 15.2A8 8 0 0 1 8.8 4 8 8 0 1 0 20 15.2Z" />}
+          </svg>
         </button>
 
         <button
@@ -260,7 +263,7 @@ export default function TopNavbar({ profile, isDemoMode = false }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
               <Avatar config={profile?.broti_config} />
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {nombre || 'Mi perfil'}
                 </div>
                 <div style={{ fontSize: 11, color: 'var(--ink-soft)' }}>{rol}</div>
@@ -273,7 +276,7 @@ export default function TopNavbar({ profile, isDemoMode = false }) {
             }}>
               <div style={{
                 width: `${porcentajePerfil}%`, height: '100%',
-                background: 'linear-gradient(90deg, var(--primary), var(--accent))',
+                background: 'var(--primary)',
                 borderRadius: 999,
               }} />
             </div>

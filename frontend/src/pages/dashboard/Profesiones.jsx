@@ -139,7 +139,7 @@ function SkeletonCard() {
         flexDirection: 'column',
         gap: 9,
       }}
-      className="animate-pulse"
+
     >
       <div
         style={{
@@ -449,7 +449,7 @@ function FilterSidebar({
         <div
           className="font-display"
           style={{
-            fontWeight: 800,
+            fontWeight: 700,
             fontSize: 16,
           }}
         >
@@ -703,7 +703,7 @@ function ModalComparador({
           <div
             className="font-display"
             style={{
-              fontWeight: 800,
+              fontWeight: 700,
               fontSize: 19,
             }}
           >
@@ -992,7 +992,7 @@ function ModalDetalle({
                 style={{
                   margin: 0,
                   fontSize: 20,
-                  fontWeight: 800,
+                  fontWeight: 700,
                   lineHeight: 1.25,
                 }}
               >
@@ -1483,7 +1483,7 @@ export default function Profesiones() {
 
   return (
     <DashboardLayout>
-      <div
+      <div className="brota-profesiones-page"
         style={{
           padding: '24px 28px',
           display: 'flex',
@@ -1492,10 +1492,10 @@ export default function Profesiones() {
         }}
       >
         {/* ── Hero banner ────────────────────────────────────────────────────── */}
-        <div
+        <div className="brota-profesiones-hero"
           style={{
             background:
-              'linear-gradient(120deg, var(--primary-deep), var(--primary))',
+              'var(--primary-fill)',
             borderRadius: 22,
             padding: '24px 28px',
             color: '#fff',
@@ -1517,7 +1517,7 @@ export default function Profesiones() {
             <div
               className="font-display"
               style={{
-                fontWeight: 800,
+                fontWeight: 700,
                 fontSize: 25,
               }}
             >
@@ -1609,7 +1609,7 @@ export default function Profesiones() {
               <div
                 className="font-display"
                 style={{
-                  fontWeight: 800,
+                  fontWeight: 700,
                   fontSize: 40,
                   lineHeight: 1,
                 }}
@@ -1662,7 +1662,7 @@ export default function Profesiones() {
         </div>
 
         {/* ── Grid resultados + sidebar ──────────────────────────────────────── */}
-        <div
+        <div className="brota-profesiones-results"
           style={{
             display: 'grid',
             gridTemplateColumns:
@@ -1707,7 +1707,7 @@ export default function Profesiones() {
 
             {/* Grid cards */}
             {cargando ? (
-              <div
+              <div className="brota-program-grid"
                 style={{
                   display: 'grid',
                   gridTemplateColumns:
@@ -1772,7 +1772,7 @@ export default function Profesiones() {
               </div>
             ) : (
               <>
-                <div
+                <div className="brota-program-grid"
                   style={{
                     display: 'grid',
                     gridTemplateColumns:

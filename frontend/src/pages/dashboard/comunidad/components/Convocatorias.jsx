@@ -38,7 +38,7 @@ export default function Convocatorias({ data, cargando, onVerMas }) {
             }}>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 9, flexWrap: 'wrap' }}>
-                  <span style={{ background: bg, color, fontSize: 11, fontWeight: 800, padding: '3px 10px', borderRadius: 999, textTransform: 'uppercase', letterSpacing: '.4px' }}>
+                  <span style={{ background: bg, color, fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 999, textTransform: 'uppercase', letterSpacing: '.4px' }}>
                     {c.type}
                   </span>
                   <span style={{ fontSize: 11.5, fontWeight: c.days < 7 ? 800 : 600, color: c.days < 7 ? '#dc2626' : 'var(--ink-soft)' }}>

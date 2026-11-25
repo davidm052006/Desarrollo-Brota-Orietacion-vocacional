@@ -65,7 +65,7 @@ export default function AutorInfo() {
           🔒 Solo visible para moderación
         </div>
 
-        <h1 className="font-display" style={{ fontSize: 22, fontWeight: 800, marginBottom: 4 }}>
+        <h1 className="font-display" style={{ fontSize: 22, fontWeight: 700, marginBottom: 4 }}>
           Información del autor
         </h1>
         <p style={{ fontSize: 13, color: 'var(--ink-soft)', marginBottom: 22 }}>
@@ -73,7 +73,7 @@ export default function AutorInfo() {
         </p>
 
         {(cargando || cargandoRol) ? (
-          <p style={{ color: 'var(--ink-soft)', fontSize: 14 }} className="animate-pulse">Cargando…</p>
+          <p style={{ color: 'var(--ink-soft)', fontSize: 14 }}>Cargando…</p>
         ) : error ? (
           <p style={{ color: '#dc2626', fontSize: 14 }}>{error}</p>
         ) : autor && (

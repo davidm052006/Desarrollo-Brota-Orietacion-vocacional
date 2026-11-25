@@ -52,18 +52,18 @@ function SlideTest({ estado, progreso, perfilLabel, onIrATest }) {
   }[estado];
 
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 30, height: '100%', padding: '0 10px' }}>
-      <img src="/logos/logo-feliz.svg" alt="" style={{ width: 140, height: 140, flexShrink: 0 }} />
+    <div className="brota-carousel-slide" style={{ display: 'flex', alignItems: 'center', gap: 30, height: '100%', padding: '0 10px' }}>
+      <img className="brota-carousel-art" src="/logos/logo-feliz.svg" alt="" style={{ width: 140, height: 140, flexShrink: 0 }} />
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div className="font-display" style={{ fontSize: 34, fontWeight: 800, color: 'var(--ink)', lineHeight: 1.08 }}>
+        <div className="font-display" style={{ fontSize: 34, fontWeight: 700, color: 'var(--ink)', lineHeight: 1.08 }}>
           Test vocacional
         </div>
         <div style={{ fontSize: 15, color: 'var(--ink-soft)', marginTop: 10 }}>{descripcion}</div>
         <div style={{ height: 9, background: 'var(--surface-2)', borderRadius: 999, overflow: 'hidden', marginTop: 22, maxWidth: 340 }}>
           <div style={{
             height: '100%', borderRadius: 999,
-            background: 'linear-gradient(90deg, var(--primary-deep), var(--primary))',
-            width: `${progreso}%`, transition: 'width .5s ease',
+            background: 'var(--primary)',
+            width: `${progreso}%`,
           }} />
         </div>
         <div style={{ fontSize: 12, color: 'var(--ink-soft)', marginTop: 8 }}>{progreso}% completado</div>
@@ -81,15 +81,15 @@ function SlideTest({ estado, progreso, perfilLabel, onIrATest }) {
 
 function SlideBanner({ banner, onIr }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 28, height: '100%', padding: '0 10px' }}>
-      <div style={{
+    <div className="brota-carousel-slide" style={{ display: 'flex', alignItems: 'center', gap: 28, height: '100%', padding: '0 10px' }}>
+      <div className="brota-carousel-art" style={{
         width: 96, height: 96, borderRadius: 24, background: banner.tint,
         display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
       }}>
         <img src={banner.icono} alt="" style={{ width: 46, height: 46 }} />
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div className="font-display" style={{ fontSize: 29, fontWeight: 800, color: 'var(--ink)', lineHeight: 1.14 }}>
+        <div className="font-display" style={{ fontSize: 29, fontWeight: 700, color: 'var(--ink)', lineHeight: 1.14 }}>
           {banner.titulo}
         </div>
         <div style={{ fontSize: 15, color: 'var(--ink-soft)', marginTop: 11, maxWidth: 460, lineHeight: 1.5 }}>
@@ -97,7 +97,7 @@ function SlideBanner({ banner, onIr }) {
         </div>
         <button onClick={() => onIr(banner.to)} style={{
           marginTop: 18, background: 'none', color: banner.ink,
-          fontWeight: 800, fontSize: 14.5, padding: 0, border: 'none', cursor: 'pointer', fontFamily: 'inherit',
+          fontWeight: 700, fontSize: 14.5, padding: 0, border: 'none', cursor: 'pointer', fontFamily: 'inherit',
         }}>
           {banner.cta}
         </button>
@@ -118,8 +118,8 @@ export default function BannerCarousel({ perfilUsuarioId, userId, esInstitucion 
   const [estado, setEstado] = useState('cargando');
   const [progreso, setProgreso] = useState(0);
   const [perfilLabel, setPerfilLabel] = useState('');
-
   const timerRef = useRef(null);
+
 
   const cargarEstadoTest = async () => {
     if (esInstitucion) return; // no aplica — no toma el test, no hay nada que cargar
@@ -165,7 +165,6 @@ export default function BannerCarousel({ perfilUsuarioId, userId, esInstitucion 
     : [{ tipo: 'test' }, ...BANNERS_FIJOS.map(b => ({ tipo: 'banner', banner: b }))];
   const total = slides.length;
 
-  // Autoplay — se pausa en hover y se reinicia cada vez que se navega manual
   useEffect(() => {
     if (pausado) return;
     timerRef.current = setInterval(() => {
@@ -187,7 +186,7 @@ export default function BannerCarousel({ perfilUsuarioId, userId, esInstitucion 
   };
 
   return (
-    <div
+    <div className="brota-carousel"
       onMouseEnter={() => setPausado(true)}
       onMouseLeave={() => setPausado(false)}
       style={{
@@ -226,10 +225,10 @@ export default function BannerCarousel({ perfilUsuarioId, userId, esInstitucion 
             onClick={() => irA(i)}
             aria-label={`Ir al banner ${i + 1}`}
             style={{
-              width: i === indice ? 16 : 6, height: 6, borderRadius: 999,
+              width: 8, height: 8, borderRadius: 4,
               border: 'none', cursor: 'pointer', padding: 0,
               background: i === indice ? 'var(--primary)' : 'var(--line)',
-              transition: 'width 200ms ease, background 200ms ease',
+              transition: 'background 160ms ease',
             }}
           />
         ))}

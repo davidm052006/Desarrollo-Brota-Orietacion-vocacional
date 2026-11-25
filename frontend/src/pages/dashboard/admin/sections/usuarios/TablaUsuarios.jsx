@@ -7,6 +7,16 @@ function estaBloqueado(usuario) {
   return !!usuario.bloqueado_hasta && new Date(usuario.bloqueado_hasta) > new Date();
 }
 
+function ActionIcon({ kind }) {
+  const paths = {
+    edit: <><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z" /></>,
+    view: <><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" /><circle cx="12" cy="12" r="2.5" /></>,
+    lock: <><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></>,
+    delete: <><path d="M4 7h16M9 7V4h6v3m3 0-1 14H7L6 7" /><path d="M10 11v6m4-6v6" /></>,
+  };
+  return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[kind]}</svg>;
+}
+
 // Tabla de usuarios + paginación. Recibe todo por props: no sabe de dónde
 // vienen los datos ni qué pasa cuando se hace click en editar/ver/eliminar/permisos.
 export default function TablaUsuarios({ usuarios, meta, loading, pagina, setPagina, onEditar, onVer, onEliminar, onPermisos }) {
@@ -19,20 +29,20 @@ export default function TablaUsuarios({ usuarios, meta, loading, pagina, setPagi
           </div>
         ) : usuarios.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-gray-400">
-            <span className="text-4xl mb-2">👥</span>
+            <img src="/icons/icon-comunidad.svg" alt="" className="w-8 h-8 mb-2" />
             <p className="text-sm">No se encontraron usuarios</p>
           </div>
         ) : (
           <table className="w-full">
             <thead>
               <tr className="text-left border-b border-gray-100">
-                <th className="px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Nombre</th>
-                <th className="px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Ciudad</th>
-                <th className="px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Nivel educativo</th>
-                <th className="px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Rol</th>
-                <th className="px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Registro</th>
-                <th className="px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Estado</th>
-                <th className="px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Acciones</th>
+                <th className="px-5 py-3 text-xs font-medium text-gray-500">Nombre</th>
+                <th className="px-5 py-3 text-xs font-medium text-gray-500">Ciudad</th>
+                <th className="px-5 py-3 text-xs font-medium text-gray-500">Nivel educativo</th>
+                <th className="px-5 py-3 text-xs font-medium text-gray-500">Rol</th>
+                <th className="px-5 py-3 text-xs font-medium text-gray-500">Registro</th>
+                <th className="px-5 py-3 text-xs font-medium text-gray-500">Estado</th>
+                <th className="px-5 py-3 text-xs font-medium text-gray-500">Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -57,13 +67,13 @@ export default function TablaUsuarios({ usuarios, meta, loading, pagina, setPagi
                   <td className="px-5 py-3.5">
                     <div className="flex items-center gap-1.5">
                       <button onClick={() => onEditar(u)}
-                        className="p-1.5 text-primary hover:bg-primary-soft rounded-lg transition-colors" title="Editar">✏️</button>
+                        className="p-1.5 text-[var(--ink-soft)] hover:bg-[var(--surface-2)] rounded-lg transition-colors" title="Editar" aria-label="Editar"><ActionIcon kind="edit" /></button>
                       <button onClick={() => onVer(u)}
-                        className="p-1.5 text-blue-500 hover:bg-blue-50 rounded-lg transition-colors" title="Ver detalle">👁️</button>
+                        className="p-1.5 text-[var(--ink-soft)] hover:bg-[var(--surface-2)] rounded-lg transition-colors" title="Ver detalle" aria-label="Ver detalle"><ActionIcon kind="view" /></button>
                       <button onClick={() => onPermisos(u)}
-                        className="p-1.5 text-orange-500 hover:bg-orange-50 rounded-lg transition-colors" title="Permisos / bloqueo">🔒</button>
+                        className="p-1.5 text-[var(--ink-soft)] hover:bg-[var(--surface-2)] rounded-lg transition-colors" title="Permisos / bloqueo" aria-label="Permisos / bloqueo"><ActionIcon kind="lock" /></button>
                       <button onClick={() => onEliminar(u)}
-                        className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors" title="Eliminar">🗑️</button>
+                        className="p-1.5 text-[var(--ink-soft)] hover:bg-[var(--surface-2)] rounded-lg transition-colors" title="Eliminar" aria-label="Eliminar"><ActionIcon kind="delete" /></button>
                     </div>
                   </td>
                 </tr>

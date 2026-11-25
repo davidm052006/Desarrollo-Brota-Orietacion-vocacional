@@ -27,12 +27,12 @@ export default function Notificaciones({ isDemoMode = false }) {
   return (
     <DashboardLayout isDemoMode={isDemoMode}>
       <div style={{ maxWidth: 560, margin: '0 auto', padding: '28px 28px 60px' }}>
-        <h1 className="font-display" style={{ fontSize: 24, fontWeight: 800, marginBottom: 22 }}>
+        <h1 className="font-display" style={{ fontSize: 24, fontWeight: 700, marginBottom: 22 }}>
           Notificaciones
         </h1>
 
         {loading ? (
-          <p style={{ color: 'var(--ink-soft)', fontSize: 14 }} className="animate-pulse">Cargando…</p>
+          <p style={{ color: 'var(--ink-soft)', fontSize: 14 }}>Cargando…</p>
         ) : items.length === 0 ? (
           <div style={{
             background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 20,

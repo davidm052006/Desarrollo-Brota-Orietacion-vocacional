@@ -9,7 +9,7 @@ export default function Sidebar({ preguntas, convocatorias }) {
   return (
     <div style={{ width: 300, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 12, padding: 16 }}>
-        <div className="font-display" style={{ fontWeight: 800, fontSize: 14 }}>
+        <div className="font-display" style={{ fontWeight: 700, fontSize: 14 }}>
           Preguntas sin respuesta
         </div>
         {sinRespuesta.length === 0 ? (
@@ -37,7 +37,7 @@ export default function Sidebar({ preguntas, convocatorias }) {
       </div>
 
       <div style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 12, padding: 16 }}>
-        <div className="font-display" style={{ fontWeight: 800, fontSize: 14 }}>
+        <div className="font-display" style={{ fontWeight: 700, fontSize: 14 }}>
           Próximas a cerrar
         </div>
         {proximas.length === 0 ? (
@@ -53,7 +53,7 @@ export default function Sidebar({ preguntas, convocatorias }) {
                   <span style={{
                     width: 38, height: 38, borderRadius: 10, background: bg, color,
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    flexDirection: 'column', fontWeight: 800, fontSize: 14, flexShrink: 0, lineHeight: 1,
+                    flexDirection: 'column', fontWeight: 700, fontSize: 14, flexShrink: 0, lineHeight: 1,
                   }}>
                     {c.days}<span style={{ fontSize: 8, fontWeight: 600 }}>días</span>
                   </span>
@@ -68,11 +68,11 @@ export default function Sidebar({ preguntas, convocatorias }) {
         )}
       </div>
 
-      <div style={{ background: 'linear-gradient(135deg, var(--primary-deep), var(--primary))', borderRadius: 12, padding: 16, color: '#fff' }}>
+      <div style={{ background: 'var(--primary-fill)', borderRadius: 12, padding: 16, color: '#fff' }}>
         <div style={{ fontSize: 11, fontWeight: 700, opacity: .85, textTransform: 'uppercase', letterSpacing: '.5px' }}>
           ⭐ Consejo
         </div>
-        <div className="font-display" style={{ fontWeight: 800, fontSize: 15, marginTop: 9, lineHeight: 1.25 }}>
+        <div className="font-display" style={{ fontWeight: 700, fontSize: 15, marginTop: 9, lineHeight: 1.25 }}>
           El primer paso siempre es explorar
         </div>
         <div style={{ fontSize: 12.5, opacity: .92, marginTop: 7, lineHeight: 1.5 }}>

@@ -31,7 +31,7 @@ function VoteControl({ votos: inicial, miVoto: inicial_mv, onVotar, vertical = f
         background: 'none', border: 'none', cursor: 'pointer', fontSize: vertical ? 18 : 15,
         color: voted === 'up' ? 'var(--primary)' : 'var(--ink-soft)', lineHeight: 1, padding: '2px 5px',
       }}>▲</button>
-      <span style={{ fontWeight: 800, fontSize: vertical ? 17 : 14, color: 'var(--primary-deep)' }}>{count}</span>
+      <span style={{ fontWeight: 700, fontSize: vertical ? 17 : 14, color: 'var(--primary-deep)' }}>{count}</span>
       <button onClick={() => vote('down')} style={{
         background: 'none', border: 'none', cursor: 'pointer', fontSize: vertical ? 18 : 15,
         color: voted === 'down' ? '#dc2626' : 'var(--ink-soft)', lineHeight: 1, padding: '2px 5px',
@@ -126,7 +126,7 @@ export default function PostDetalle() {
                 <VoteControl votos={datos.votos ?? 0} miVoto={datos.mi_voto ?? null} onVotar={handleVotar} vertical />
               )}
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div className="font-display" style={{ fontWeight: 800, fontSize: 22, lineHeight: 1.2, letterSpacing: '-.4px', marginBottom: 16 }}>
+                <div className="font-display" style={{ fontWeight: 700, fontSize: 22, lineHeight: 1.2, letterSpacing: '-.4px', marginBottom: 16 }}>
                   {datos.titulo || datos.title}
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 18 }}>
@@ -135,7 +135,7 @@ export default function PostDetalle() {
                       width: 36, height: 36, borderRadius: '50%',
                       background: avatarColor(datos.ini), color: '#fff',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      fontWeight: 800, fontSize: 14, flexShrink: 0,
+                      fontWeight: 700, fontSize: 14, flexShrink: 0,
                     }}>{datos.ini}</span>
                   )}
                   <span style={{ fontWeight: 700, fontSize: 13.5 }}>{datos.autor_display || datos.name}</span>
@@ -197,7 +197,7 @@ export default function PostDetalle() {
                         width: 30, height: 30, borderRadius: '50%', flexShrink: 0,
                         background: avatarColor(r.ini), color: '#fff',
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        fontWeight: 800, fontSize: 12,
+                        fontWeight: 700, fontSize: 12,
                       }}>{r.ini}</span>
                       <span style={{ fontWeight: 700, fontSize: 13 }}>{r.autor_display}</span>
                       <span style={{ fontSize: 12, color: 'var(--ink-soft)' }}>· {r.time}</span>

@@ -104,7 +104,7 @@ export default function Analiticas({ user }) {
   return (
     <DashboardLayout profile={perfil}>
       <div style={{ maxWidth: 780, margin: '0 auto', padding: '28px 28px 60px' }}>
-        <h1 className="font-display" style={{ fontSize: 22, fontWeight: 800, marginBottom: 4 }}>
+        <h1 className="font-display" style={{ fontSize: 22, fontWeight: 700, marginBottom: 4 }}>
           Analíticas
         </h1>
         <p style={{ fontSize: 13, color: 'var(--ink-soft)', marginBottom: 16 }}>
@@ -114,7 +114,7 @@ export default function Analiticas({ user }) {
         <InstitucionNav />
 
         {cargando ? (
-          <p style={{ color: 'var(--ink-soft)', fontSize: 14 }} className="animate-pulse">Cargando…</p>
+          <p style={{ color: 'var(--ink-soft)', fontSize: 14 }}>Cargando…</p>
         ) : error || !datos ? (
           <p style={{ fontSize: 13.5, color: '#dc2626' }}>{error ?? 'No hay datos disponibles todavía.'}</p>
         ) : categorias.length === 0 ? (

@@ -130,7 +130,7 @@ export default function Perfil({ user, isDemoMode = false }) {
           ← Volver
         </button>
 
-        <h1 className="font-display" style={{ fontSize: 24, fontWeight: 800, marginBottom: 4 }}>
+        <h1 className="font-display" style={{ fontSize: 24, fontWeight: 700, marginBottom: 4 }}>
           Mi perfil
         </h1>
         <p style={{ fontSize: 13, color: 'var(--ink-soft)', marginBottom: 22 }}>
@@ -138,7 +138,7 @@ export default function Perfil({ user, isDemoMode = false }) {
         </p>
 
         {loadingProfile ? (
-          <p style={{ color: 'var(--ink-soft)', fontSize: 14 }} className="animate-pulse">Cargando…</p>
+          <p style={{ color: 'var(--ink-soft)', fontSize: 14 }}>Cargando…</p>
         ) : (
           <>
           <div style={{

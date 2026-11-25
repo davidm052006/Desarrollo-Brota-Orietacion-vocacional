@@ -178,7 +178,7 @@ function ProgramaDetalleModal({ rec, onClose }) {
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
-          <div className="font-display" style={{ fontSize: 19, fontWeight: 800, lineHeight: 1.25 }}>
+          <div className="font-display" style={{ fontSize: 19, fontWeight: 700, lineHeight: 1.25 }}>
             {rec.nombre}
           </div>
           <button onClick={onClose} style={{
@@ -370,7 +370,7 @@ export default function TestResult({
         <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--ink-soft)', textTransform: 'uppercase', letterSpacing: 2, marginBottom: 6 }}>
           Tu perfil vocacional
         </div>
-        <div className="font-display" style={{ fontWeight: 800, fontSize: 26, color: colorPerfil.line, marginBottom: 10 }}>
+        <div className="font-display" style={{ fontWeight: 700, fontSize: 26, color: colorPerfil.line, marginBottom: 10 }}>
           {perfil.titulo}
         </div>
         {perfil.descripcion && (
@@ -458,7 +458,7 @@ export default function TestResult({
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
               {[1,2,3,4].map(i => (
-                <div key={i} className="animate-pulse" style={{ height: 110, borderRadius: 16, background: 'var(--surface-2)' }} />
+                <div key={i} style={{ height: 110, borderRadius: 16, background: 'var(--surface-2)' }} />
               ))}
             </div>
           </div>
@@ -504,7 +504,7 @@ export default function TestResult({
         <button onClick={onVerRutas} style={{
           flex: 1, background: 'var(--primary)', color: 'var(--primary-ink)',
           fontWeight: 700, fontSize: 14, padding: '14px', borderRadius: 16, border: 'none',
-          cursor: 'pointer', boxShadow: '0 8px 20px var(--primary-glow)', fontFamily: 'inherit',
+          cursor: 'pointer', boxShadow: 'none', fontFamily: 'inherit',
         }}>
           Ver rutas formativas →
         </button>

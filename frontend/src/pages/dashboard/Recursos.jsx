@@ -2,12 +2,18 @@ import { useState } from 'react';
 import DashboardLayout from '../../components/Layout/DashboardLayout';
 
 const CATEGORIAS = [
-  { key: 'todos',        label: 'Todos',         emoji: '✨' },
-  { key: 'guias',        label: 'Guías',          emoji: '📄' },
-  { key: 'videos',       label: 'YouTube',        emoji: '▶️' },
-  { key: 'becas',        label: 'Becas',          emoji: '🎓' },
-  { key: 'herramientas', label: 'Herramientas',   emoji: '🔧' },
+  { key: 'todos',        label: 'Todos' },
+  { key: 'guias',        label: 'Guías' },
+  { key: 'videos',       label: 'YouTube' },
+  { key: 'becas',        label: 'Becas' },
+  { key: 'herramientas', label: 'Herramientas' },
 ];
+const ICONOS_RECURSO = {
+  guias: '/icons/icon-ruta.svg',
+  videos: '/icons/icon-recursos.svg',
+  becas: '/icons/icon-instituciones.svg',
+  herramientas: '/icons/icon-buscar.svg',
+};
 
 // tint: 'green' → primary-soft / 'accent' → accent-soft
 const RECURSOS = [
@@ -39,11 +45,8 @@ function RecursoCard({ recurso }) {
     <div style={{
       background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 18,
       padding: 18, boxShadow: 'var(--shadow)', display: 'flex', flexDirection: 'column', gap: 10,
-      transition: 'box-shadow .15s, transform .15s', cursor: 'default',
-    }}
-      onMouseEnter={e => { e.currentTarget.style.boxShadow = 'var(--shadow-md)'; e.currentTarget.style.transform = 'translateY(-2px)'; }}
-      onMouseLeave={e => { e.currentTarget.style.boxShadow = 'var(--shadow)'; e.currentTarget.style.transform = ''; }}
-    >
+      cursor: 'default',
+    }}>
       {/* Icon + tag */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
         <div style={{
@@ -51,7 +54,7 @@ function RecursoCard({ recurso }) {
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           fontSize: 20, flexShrink: 0,
         }}>
-          {recurso.emoji}
+          <img src={ICONOS_RECURSO[recurso.categoria]} alt="" style={{ width: 20, height: 20 }} />
         </div>
         <span style={{ fontSize: 11.5, fontWeight: 700, color: tagColor }}>{recurso.tag}</span>
       </div>
@@ -106,7 +109,7 @@ export default function Recursos() {
 
         {/* ── Encabezado ─────────────────────────────────────────────────────── */}
         <div>
-          <div className="font-display" style={{ fontWeight: 800, fontSize: 26, letterSpacing: '-0.6px' }}>
+          <div className="font-display" style={{ fontWeight: 700, fontSize: 26, letterSpacing: '-0.6px' }}>
             Recursos
           </div>
           <div style={{ color: 'var(--ink-soft)', fontSize: 13.5, marginTop: 2 }}>
@@ -117,9 +120,9 @@ export default function Recursos() {
         {/* ── Filtros + búsqueda ─────────────────────────────────────────────── */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 9 }}>
-            {CATEGORIAS.map(({ key, label, emoji }) => (
+            {CATEGORIAS.map(({ key, label }) => (
               <button key={key} onClick={() => setCategoriaActiva(key)} style={filtStyle(categoriaActiva === key)}>
-                {emoji} {label}
+                {label}
               </button>
             ))}
           </div>
@@ -150,12 +153,12 @@ export default function Recursos() {
 
         {/* ── Grid de recursos ─────────────────────────────────────────────────── */}
         {filtrados.length > 0 ? (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
+          <div className="brota-resource-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
             {filtrados.map(r => <RecursoCard key={r.id} recurso={r} />)}
           </div>
         ) : (
           <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--ink-soft)' }}>
-            <div style={{ fontSize: 36, marginBottom: 12 }}>🔍</div>
+            <img src="/icons/icon-buscar.svg" alt="" style={{ width: 28, height: 28, margin: '0 auto 12px' }} />
             <div style={{ fontSize: 14, fontWeight: 600 }}>No hay recursos que coincidan.</div>
           </div>
         )}

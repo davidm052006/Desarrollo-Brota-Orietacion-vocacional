@@ -2,223 +2,40 @@ import { useNavigate } from 'react-router-dom';
 import LoginNavbar from './components/LoginNavbar';
 import { useDarkMode } from '../../hooks/useDarkMode';
 
-const serviciosDestacados = [
-  {
-    icon: '🧭',
-    titulo: 'Descubre quién eres',
-    subtitulo: 'Test Vocacional Inteligente',
-    items: ['Preguntas sobre intereses', 'Habilidades y fortalezas', 'Disponibilidad de tiempo', 'Contexto socioeconómico', 'Resultados personalizados'],
-    descripcion: 'Conoce las áreas profesionales que mejor se adaptan a ti.',
-  },
-  {
-    icon: '🎯',
-    titulo: 'Encuentra oportunidades reales',
-    subtitulo: 'Recomendaciones Personalizadas',
-    items: ['Carreras universitarias', 'Programas técnicos', 'Tecnologías', 'Cursos especializados', 'Formación alternativa'],
-    descripcion: 'Recibe sugerencias basadas en tu perfil vocacional.',
-  },
-  {
-    icon: '🏫',
-    titulo: 'Explora instituciones verificadas',
-    subtitulo: 'Catálogo Curado',
-    items: ['Instituciones colombianas verificadas', 'Información actualizada', 'Datos de contacto', 'Ubicación', 'Oferta académica'],
-    descripcion: 'Información confiable para tomar decisiones seguras.',
-  },
-  {
-    icon: '📅',
-    titulo: 'No pierdas ninguna convocatoria',
-    subtitulo: 'Seguimiento de Inscripciones',
-    items: ['Fechas de apertura', 'Fechas de cierre', 'Convocatorias activas', 'Programas disponibles'],
-    descripcion: 'Encuentra oportunidades vigentes sin perder tiempo.',
-  },
-];
-
-const serviciosSecundarios = [
-  { icon: '🔍', titulo: 'Orientación Vocacional',  descripcion: 'Descubre tus intereses, fortalezas y áreas de desarrollo mediante nuestro cuestionario especializado.' },
-  { icon: '🎓', titulo: 'Exploración Académica',   descripcion: 'Encuentra programas educativos que se ajusten a tus objetivos y posibilidades.' },
-  { icon: '🏛️', titulo: 'Búsqueda de Instituciones', descripcion: 'Consulta instituciones verificadas y compara sus programas académicos.' },
-  { icon: '📋', titulo: 'Convocatorias Activas',   descripcion: 'Accede a oportunidades educativas disponibles y evita programas con inscripciones cerradas.' },
-];
-
-const razones = [
-  'Recomendaciones personalizadas',
-  'Instituciones verificadas',
-  'Convocatorias actualizadas',
-  'Considera contexto socioeconómico',
-  'Diseño amigable para estudiantes',
-  'Gratuito',
+const servicios = [
+  { icon: 'icon-perfil.svg', titulo: 'Descubre tus intereses', detalle: 'Responde preguntas sobre lo que disfrutas, tus habilidades y lo que esperas de tu futuro.', puntos: ['Intereses y fortalezas', 'Tu contexto y disponibilidad', 'Un perfil para seguir explorando'] },
+  { icon: 'icon-profesiones.svg', titulo: 'Explora profesiones', detalle: 'Conoce áreas profesionales y opciones de formación relacionadas con tu perfil.', puntos: ['Carreras universitarias', 'Programas técnicos y tecnológicos', 'Otras rutas de aprendizaje'] },
+  { icon: 'icon-instituciones.svg', titulo: 'Conoce instituciones', detalle: 'Encuentra información sobre instituciones y programas educativos en Colombia.', puntos: ['Oferta académica', 'Ubicación y contacto', 'Opciones para comparar'] },
+  { icon: 'icon-recursos.svg', titulo: 'Prepárate para decidir', detalle: 'Consulta recursos y oportunidades mientras defines tu siguiente paso.', puntos: ['Recursos de orientación', 'Fechas e inscripciones', 'Consejos para avanzar'] },
 ];
 
 const pasos = [
-  { num: '1', titulo: 'Responde el cuestionario', desc: 'Completa una evaluación rápida sobre tus intereses y habilidades.' },
-  { num: '2', titulo: 'Obtén tu perfil',          desc: 'Generamos un perfil vocacional personalizado.' },
-  { num: '3', titulo: 'Recibe recomendaciones',   desc: 'Te mostramos programas e instituciones alineadas contigo.' },
-  { num: '4', titulo: 'Da el siguiente paso',     desc: 'Explora convocatorias y comienza tu camino educativo.' },
-];
-
-const proximamente = [
-  { icon: '🚀', label: 'Más instituciones educativas' },
-  { icon: '🗺️', label: 'Nuevas rutas formativas' },
-  { icon: '📖', label: 'Recursos para orientación profesional' },
-  { icon: '🌱', label: 'Herramientas de apoyo para estudiantes' },
+  ['01', 'Responde', 'Cuéntanos qué te interesa y qué se te da bien.'],
+  ['02', 'Conoce tu perfil', 'Revisa tus resultados y las áreas que puedes explorar.'],
+  ['03', 'Explora opciones', 'Consulta profesiones, programas y recursos.'],
+  ['04', 'Da el siguiente paso', 'Elige las oportunidades que quieres investigar.'],
 ];
 
 export default function Servicios() {
   const navigate = useNavigate();
   const [dark, toggleDark] = useDarkMode();
-
   return (
-    <div className="min-h-screen bg-white dark:bg-[#111318]">
-
-      {/* Toggle modo oscuro */}
-      <button
-        onClick={toggleDark}
-        title={dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-        className="fixed top-4 right-4 z-50 w-9 h-9 flex items-center justify-center rounded-full bg-white/80 dark:bg-[#1a1d24] border border-gray-200 dark:border-[#2c3140] shadow-sm hover:shadow-md text-base transition-all backdrop-blur-sm"
-      >
-        {dark ? '☀️' : '🌙'}
-      </button>
-
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
+      <button onClick={toggleDark} title={dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'} className="fixed top-4 right-4 z-50 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-xs font-semibold text-[var(--ink)]">{dark ? 'Claro' : 'Oscuro'}</button>
       <LoginNavbar />
-
-      {/* ── Hero ── */}
-      <section className="pt-28 pb-16 px-6 text-center bg-gradient-to-b from-primary-soft to-white dark:from-[#0d1a12] dark:to-[#111318]">
-        <h1 className="text-4xl font-bold text-gray-800 dark:text-white mb-3">
-          Nuestros servicios 🌿
-        </h1>
-        <p className="text-gray-500 dark:text-gray-400 max-w-xl mx-auto mb-8 text-base">
-          En BROTA te acompañamos desde la exploración de tus intereses
-          hasta la identificación de oportunidades educativas reales en Colombia.
-        </p>
-        <div className="flex justify-center gap-4">
-          <button
-            onClick={() => navigate('/')}
-            className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold rounded-xl bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] shadow-md transition-all duration-200"
-          >
-            Comenzar test vocacional ✓
-          </button>
-          <button
-            onClick={() => navigate('/')}
-            className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold rounded-xl border-2 border-[var(--color-primary)] text-primary hover:bg-primary-soft dark:hover:bg-[#0d1a12] transition-all duration-200"
-          >
-            Explorar profesiones ✓
-          </button>
-        </div>
-      </section>
-
-      {/* ── ¿Cómo te ayudamos? ── */}
-      <section className="py-16 px-6 max-w-6xl mx-auto">
-        <h2 className="text-2xl font-bold text-gray-800 dark:text-white text-center mb-10">¿Cómo te ayudamos?</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {serviciosDestacados.map((s) => (
-            <div key={s.titulo} className="border border-gray-100 dark:border-[#2c3140] bg-white dark:bg-[#1a1d24] rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow">
-              <div className="w-12 h-12 rounded-xl bg-primary-soft dark:bg-[#0d1a12] flex items-center justify-center text-2xl mb-3">{s.icon}</div>
-              <h3 className="font-bold text-gray-800 dark:text-gray-100 text-sm mb-0.5">{s.titulo}</h3>
-              <p className="text-xs text-gray-400 dark:text-gray-500 mb-3">{s.subtitulo}</p>
-              <ul className="space-y-1 mb-3">
-                {s.items.map((item) => (
-                  <li key={item} className="text-xs text-gray-600 dark:text-gray-400 flex items-start gap-1.5">
-                    <span className="text-primary mt-0.5">●</span> {item}
-                  </li>
-                ))}
-              </ul>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">{s.descripcion}</p>
-              <span className="text-primary text-sm">→</span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ── Nuestros servicios (cards secundarias) ── */}
-      <section className="py-12 px-6 bg-gray-50 dark:bg-[#14171e]">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-2xl font-bold text-gray-800 dark:text-white text-center mb-10">Nuestros servicios</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {serviciosSecundarios.map((s) => (
-              <div key={s.titulo} className="bg-white dark:bg-[#1a1d24] border border-gray-100 dark:border-[#2c3140] rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow">
-                <div className="w-12 h-12 rounded-xl bg-primary-soft dark:bg-[#0d1a12] flex items-center justify-center text-2xl mb-3">{s.icon}</div>
-                <h3 className="font-bold text-gray-800 dark:text-gray-100 text-sm mb-2">{s.titulo}</h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">{s.descripcion}</p>
-                <button
-                  onClick={() => navigate('/saber-mas')}
-                  className="flex items-center gap-2 text-xs text-primary font-medium hover:underline"
-                >
-                  <span>→</span> <span>Saber más</span>
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Por qué BROTA + Nuestro proceso ── */}
-      <section className="py-16 px-6 max-w-6xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-
-          <div>
-            <h2 className="text-xl font-bold text-gray-800 dark:text-white mb-6">¿Por qué elegir BROTA?</h2>
-            <ul className="space-y-3">
-              {razones.map((r) => (
-                <li key={r} className="flex items-center justify-between text-sm text-gray-700 dark:text-gray-300">
-                  <span>{r}</span>
-                  <span className="w-6 h-6 rounded-full bg-primary-soft dark:bg-[#0d1a12] flex items-center justify-center text-primary text-xs">✓</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h2 className="text-xl font-bold text-gray-800 dark:text-white mb-6">Nuestro proceso</h2>
-            <div className="grid grid-cols-2 gap-4">
-              {pasos.map((p) => (
-                <div key={p.num} className="bg-primary-soft dark:bg-[#0d1a12] rounded-2xl p-4">
-                  <div className="w-7 h-7 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center mb-2">{p.num}</div>
-                  <h4 className="text-sm font-semibold text-gray-800 dark:text-gray-100 mb-1">{p.titulo}</h4>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">{p.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Próximamente ── */}
-      <section className="py-10 px-6 bg-gray-50 dark:bg-[#14171e]">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-lg font-bold text-gray-700 dark:text-gray-200 text-center mb-6">Próximamente</h2>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            {proximamente.map((p) => (
-              <div key={p.label} className="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
-                <span className="text-xl">{p.icon}</span>
-                <span>{p.label}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── CTA final ── */}
-      <section className="py-14 px-6 bg-primary-soft dark:bg-[#0d1a12] text-center">
-        <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-2">¿Listo para descubrir tu futuro? 🌿</h2>
-        <p className="text-gray-500 dark:text-gray-400 text-sm mb-6">
-          Miles de posibilidades te esperan.<br />
-          Comienza hoy tu proceso de orientación vocacional.
-        </p>
-        <div className="flex justify-center gap-4">
-          <button
-            onClick={() => navigate('/')}
-            className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold rounded-xl bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] shadow-md transition-all duration-200"
-          >
-            Realizar test vocacional ✓
-          </button>
-          <button
-            onClick={() => navigate('/')}
-            className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold rounded-xl border-2 border-[var(--color-primary)] text-primary hover:bg-primary-soft dark:hover:bg-[#112010] transition-all duration-200"
-          >
-            Explorar profesiones ✓
-          </button>
-        </div>
-      </section>
+      <main>
+        <section className="border-b border-[var(--line)] px-6 pb-16 pt-28"><div className="mx-auto max-w-6xl">
+          <p className="mb-4 text-sm font-semibold text-[var(--primary)]">Lo que puedes hacer en Brota</p>
+          <h1 className="max-w-3xl text-4xl font-semibold leading-tight md:text-5xl">Orientación para elegir tu próximo paso.</h1>
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[var(--ink-soft)]">Desde conocer tus intereses hasta explorar opciones educativas en Colombia. Avanza a tu ritmo y vuelve a la información cuando la necesites.</p>
+          <div className="mt-8 flex flex-wrap gap-3"><button onClick={() => navigate('/login')} className="rounded-xl bg-[var(--primary-fill)] px-5 py-3 text-sm font-semibold text-white transition-colors hover:opacity-90">Comenzar mi orientación</button><button onClick={() => navigate('/saber-mas')} className="rounded-xl border border-[var(--line)] bg-[var(--surface)] px-5 py-3 text-sm font-semibold transition-colors hover:bg-[var(--primary-soft)]">Cómo funciona</button></div>
+        </div></section>
+        <section className="mx-auto max-w-6xl px-6 py-16"><div className="mb-8 max-w-2xl"><p className="mb-2 text-sm font-semibold text-[var(--primary)]">Servicios</p><h2 className="text-2xl font-semibold md:text-3xl">Un lugar para explorar tus posibilidades</h2></div>
+          <div className="grid gap-4 md:grid-cols-2">{servicios.map((servicio) => <article key={servicio.titulo} className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6"><img src={`/icons/${servicio.icon}`} alt="" className="mb-5 h-10 w-10" /><h3 className="text-lg font-semibold">{servicio.titulo}</h3><p className="mt-2 text-sm leading-relaxed text-[var(--ink-soft)]">{servicio.detalle}</p><ul className="mt-5 space-y-2 border-t border-[var(--line)] pt-5 text-sm">{servicio.puntos.map((punto) => <li key={punto} className="flex items-center gap-3"><span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--primary)]" />{punto}</li>)}</ul></article>)}</div>
+        </section>
+        <section className="border-y border-[var(--line)] bg-[var(--surface-2)] px-6 py-16"><div className="mx-auto max-w-6xl"><p className="mb-2 text-sm font-semibold text-[var(--primary)]">Tu recorrido</p><h2 className="mb-8 text-2xl font-semibold md:text-3xl">Cuatro pasos para empezar</h2><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{pasos.map(([numero, titulo, detalle]) => <div key={numero} className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5"><span className="text-sm font-semibold text-[var(--primary)]">{numero}</span><h3 className="mt-5 font-semibold">{titulo}</h3><p className="mt-2 text-sm leading-relaxed text-[var(--ink-soft)]">{detalle}</p></div>)}</div></div></section>
+        <section className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-5 px-6 py-16 md:flex-row md:items-center"><div><h2 className="text-2xl font-semibold">Empieza por conocerte mejor</h2><p className="mt-2 text-sm text-[var(--ink-soft)]">Tu camino puede cambiar. Brota te ayuda a explorar con más claridad.</p></div><button onClick={() => navigate('/login')} className="rounded-xl bg-[var(--primary-fill)] px-5 py-3 text-sm font-semibold text-white transition-colors hover:opacity-90">Comenzar ahora</button></section>
+      </main>
     </div>
   );
 }

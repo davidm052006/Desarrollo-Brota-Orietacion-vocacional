@@ -11,7 +11,7 @@ export default function TestIntro({
     width: '100%', padding: '14px', borderRadius: 16, border: 'none',
     background: 'var(--primary)', color: 'var(--primary-ink)',
     fontWeight: 700, fontSize: 14, cursor: 'pointer',
-    boxShadow: '0 8px 20px var(--primary-glow)', fontFamily: 'inherit',
+    boxShadow: 'none', fontFamily: 'inherit',
   };
   const btnOutline = {
     width: '100%', padding: '12px', borderRadius: 16,
@@ -35,7 +35,7 @@ export default function TestIntro({
           <img src="/logos/logo-feliz.svg" alt="Brota" style={{ width: 70, height: 70 }} />
         </div>
 
-        <div className="font-display" style={{ fontWeight: 800, fontSize: 24, marginBottom: 8 }}>
+        <div className="font-display" style={{ fontWeight: 700, fontSize: 24, marginBottom: 8 }}>
           Test Vocacional
         </div>
         <p style={{ color: 'var(--ink-soft)', fontSize: 13.5, marginBottom: 28, lineHeight: 1.55 }}>

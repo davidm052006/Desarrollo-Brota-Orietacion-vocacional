@@ -126,7 +126,7 @@ export default function Usuarios({ user }) {
   return (
     <DashboardLayout profile={perfil}>
       <div style={{ maxWidth: 780, margin: '0 auto', padding: '28px 28px 60px' }}>
-        <h1 className="font-display" style={{ fontSize: 22, fontWeight: 800, marginBottom: 4 }}>
+        <h1 className="font-display" style={{ fontSize: 22, fontWeight: 700, marginBottom: 4 }}>
           Estudiantes
         </h1>
         <p style={{ fontSize: 13, color: 'var(--ink-soft)', marginBottom: 16 }}>
@@ -152,7 +152,7 @@ export default function Usuarios({ user }) {
         </div>
 
         {loading ? (
-          <p style={{ color: 'var(--ink-soft)', fontSize: 14 }} className="animate-pulse">Cargando…</p>
+          <p style={{ color: 'var(--ink-soft)', fontSize: 14 }}>Cargando…</p>
         ) : estudiantes.length === 0 ? (
           <div style={cardStyle}><p style={{ fontSize: 13.5 }}>Todavía no creaste estudiantes.</p></div>
         ) : (
@@ -176,7 +176,7 @@ export default function Usuarios({ user }) {
         {modalNuevo && (
           <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50 }}>
             <div style={{ background: 'var(--surface)', borderRadius: 18, padding: 24, width: 480, maxHeight: '85vh', overflowY: 'auto' }}>
-              <h2 style={{ fontSize: 16, fontWeight: 800, marginBottom: 14 }}>Nuevo estudiante</h2>
+              <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 14 }}>Nuevo estudiante</h2>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                 <Campo label="Email" value={form.email} onChange={v => setForm(f => ({ ...f, email: v }))} type="email" />
                 <Campo label="Contraseña" value={form.password} onChange={v => setForm(f => ({ ...f, password: v }))} type="password" />
@@ -214,7 +214,7 @@ export default function Usuarios({ user }) {
         {modalMasivo && (
           <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50 }}>
             <div style={{ background: 'var(--surface)', borderRadius: 18, padding: 24, width: 520, maxHeight: '85vh', overflowY: 'auto' }}>
-              <h2 style={{ fontSize: 16, fontWeight: 800, marginBottom: 14 }}>Carga masiva de estudiantes</h2>
+              <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 14 }}>Carga masiva de estudiantes</h2>
               {!reporte ? (
                 <>
                   <p style={{ fontSize: 11.5, color: 'var(--ink-soft)', marginBottom: 8 }}>

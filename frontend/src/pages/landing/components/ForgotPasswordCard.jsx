@@ -12,9 +12,9 @@ const inputBase = {
 
 const btnPrimary = {
   background: 'var(--primary)', color: 'var(--primary-ink)',
-  fontWeight: 800, fontSize: 15, padding: 14,
+  fontWeight: 700, fontSize: 15, padding: 14,
   borderRadius: 13, border: 'none', cursor: 'pointer',
-  boxShadow: '0 8px 20px var(--primary-glow)',
+  boxShadow: 'none',
   width: '100%',
 };
 

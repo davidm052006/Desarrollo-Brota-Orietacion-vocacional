@@ -88,7 +88,7 @@ export default function TestQuestion({
         }}>
           🎯 {catLabel}
         </span>
-        <div className="font-display" style={{ fontWeight: 800, fontSize: 28, marginTop: 16, lineHeight: 1.15 }}>
+        <div className="font-display" style={{ fontWeight: 700, fontSize: 28, marginTop: 16, lineHeight: 1.15 }}>
           {normal}{' '}
           {verde && <span style={{ color: 'var(--primary)' }}>{verde}</span>}
         </div>
@@ -139,7 +139,7 @@ export default function TestQuestion({
           color: puedeAvanzar ? 'var(--primary-ink)' : 'var(--ink-soft)',
           padding: '12px 28px', borderRadius: 999, border: 'none',
           fontWeight: 700, fontSize: 14, cursor: puedeAvanzar && !guardando ? 'pointer' : 'not-allowed',
-          boxShadow: puedeAvanzar ? '0 8px 20px var(--primary-glow)' : 'none',
+          boxShadow: 'none',
           fontFamily: 'inherit', transition: 'all .15s',
         }}>
           {guardando ? 'Guardando...' : errorRespuesta === 'correcta' ? 'Continuar →' : esUltima ? 'Ver resultados →' : 'Siguiente →'}

@@ -1,58 +1,30 @@
-import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useDarkMode } from '../../hooks/useDarkMode';
-
-const HERO_SEGMENTS = [
-  { text: 'Descubre ', primary: false, start: 0 },
-  { text: 'quién', primary: true, start: 9 },
-  { text: ' quieres ser.', primary: false, start: 14 },
-];
-const HERO_TEXT_LENGTH = HERO_SEGMENTS.reduce((sum, s) => sum + s.text.length, 0);
-
-function useTypewriter(totalLength, speedMs = 45) {
-  const [typedCount, setTypedCount] = useState(0);
-
-  useEffect(() => {
-    if (totalLength === 0) return;
-    const interval = setInterval(() => {
-      setTypedCount((prev) => {
-        if (prev >= totalLength) {
-          clearInterval(interval);
-          return prev;
-        }
-        return prev + 1;
-      });
-    }, speedMs);
-    return () => clearInterval(interval);
-  }, [totalLength, speedMs]);
-
-  return typedCount;
-}
 
 const NAV_LINKS = [
   { label: 'Cómo funciona', href: '#como-funciona' },
   { label: 'Beneficios',    href: '#beneficios'    },
-  { label: 'Testimonios',   href: '#testimonios'   },
+  { label: 'Acompañamiento', href: '#testimonios' },
   { label: 'FAQ',           href: '#faq'           },
 ];
 
 const PASOS = [
-  { num: '01', tint: 'var(--primary-soft)', numColor: 'var(--primary-deep)', icon: '🧭',
+  { num: '01', icon: '/icons/icon-buscar.svg',
     titulo: 'Explora quién eres',
     desc: 'Responde actividades diseñadas para conocer tus intereses, habilidades y motivaciones.' },
-  { num: '02', tint: 'var(--accent-soft)',  numColor: 'var(--accent)',        icon: '🚩',
+  { num: '02', icon: '/icons/icon-profesiones.svg',
     titulo: 'Descubre opciones',
     desc: 'Te mostramos carreras y áreas que realmente van contigo.' },
-  { num: '03', tint: 'var(--primary-soft)', numColor: 'var(--primary-deep)', icon: '🌱',
+  { num: '03', icon: '/icons/icon-ruta.svg',
     titulo: 'Elige tu mejor paso',
     desc: 'Recibe recomendaciones personalizadas para tomar decisiones con confianza.' },
 ];
 
 const BENEFITS = [
-  { icon: '✅', tint: 'var(--primary-soft)', titulo: 'Sin presión, a tu ritmo',     desc: 'Tú decides cuándo y cómo avanzar.' },
-  { icon: '⭐', tint: 'var(--accent-soft)',  titulo: 'Resultados que entiendes',     desc: 'Recomendaciones basadas en lo que eres y te gusta.' },
-  { icon: '👥', tint: 'var(--primary-soft)', titulo: 'Diseñado para jóvenes',       desc: 'Lenguaje claro, cercano y motivador.' },
-  { icon: '🔒', tint: 'var(--accent-soft)',  titulo: 'Privado y seguro',             desc: 'Tu información está protegida siempre.' },
+  { icon: '/icons/icon-ruta.svg', titulo: 'Sin presión, a tu ritmo', desc: 'Tú decides cuándo y cómo avanzar.' },
+  { icon: '/icons/icon-confirmar.svg', titulo: 'Resultados que entiendes', desc: 'Recomendaciones basadas en tus intereses.' },
+  { icon: '/icons/icon-comunidad.svg', titulo: 'Diseñado para jóvenes', desc: 'Lenguaje claro para explorar tus opciones.' },
+  { icon: '/icons/icon-seguridad.svg', titulo: 'Tu espacio personal', desc: 'Consulta tus resultados desde tu cuenta.' },
 ];
 
 // ─── Navbar ──────────────────────────────────────────────────────────────────
@@ -61,7 +33,7 @@ function Navbar({ dark, toggleDark }) {
   const navigate = useNavigate();
 
   return (
-    <header style={{
+    <header className="brota-landing-nav" style={{
       position: 'sticky', top: 0, zIndex: 50,
       background: 'var(--bg)',
       borderBottom: '1px solid var(--line)',
@@ -71,13 +43,13 @@ function Navbar({ dark, toggleDark }) {
       {/* Logo */}
       <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 9, textDecoration: 'none' }}>
         <img src="/logo-brota.png" alt="Brota" style={{ height: 28, width: 'auto' }} />
-        <span className="font-display" style={{ fontWeight: 800, fontSize: 20, color: 'var(--ink)', letterSpacing: '-0.5px' }}>
+        <span className="font-display" style={{ fontWeight: 700, fontSize: 20, color: 'var(--ink)', letterSpacing: '-0.5px' }}>
           BROTA
         </span>
       </Link>
 
       {/* Links desktop */}
-      <nav style={{ display: 'flex', alignItems: 'center', gap: 28 }}>
+      <nav className="brota-landing-links" style={{ display: 'flex', alignItems: 'center', gap: 28 }}>
         {NAV_LINKS.map(({ label, href }) => (
           <a key={label} href={href} style={{
             fontSize: 13.5, fontWeight: 600, color: 'var(--ink-soft)',
@@ -91,24 +63,23 @@ function Navbar({ dark, toggleDark }) {
         <button
           onClick={toggleDark}
           style={{
-            width: 36, height: 36, borderRadius: 10,
+            minWidth: 60, height: 36, borderRadius: 10, padding: '0 10px',
             background: 'var(--surface-2)', border: 'none',
-            cursor: 'pointer', fontSize: 15, display: 'flex',
+            cursor: 'pointer', fontSize: 12, fontWeight: 600, display: 'flex',
             alignItems: 'center', justifyContent: 'center',
           }}
           title={dark ? 'Modo claro' : 'Modo oscuro'}
         >
-          {dark ? '☀️' : '🌙'}
+          {dark ? 'Claro' : 'Oscuro'}
         </button>
 
         <button
           onClick={() => navigate('/login')}
           style={{
             background: 'var(--primary)', color: 'var(--primary-ink)',
-            padding: '10px 20px', borderRadius: 999,
+            padding: '10px 20px', borderRadius: 10,
             fontWeight: 700, fontSize: 13.5,
             border: 'none', cursor: 'pointer',
-            boxShadow: '0 4px 14px var(--primary-glow)',
           }}
         >
           Empezar ahora
@@ -122,78 +93,53 @@ function Navbar({ dark, toggleDark }) {
 
 function Hero() {
   const navigate = useNavigate();
-  const typedCount = useTypewriter(HERO_TEXT_LENGTH);
 
   return (
-    <section style={{ display: 'grid', gridTemplateColumns: '1.05fr 1fr', gap: 40, alignItems: 'center', padding: '30px 40px 50px' }}>
+    <section className="brota-landing-hero" style={{ display: 'grid', gridTemplateColumns: '1.05fr 1fr', gap: 48, alignItems: 'center', padding: '72px 40px 80px' }}>
       <div>
-        <div className="font-display" style={{
-          fontWeight: 800, fontSize: 62, lineHeight: 0.98, letterSpacing: -2,
-          color: 'var(--ink)',
-        }}>
-          {HERO_SEGMENTS.map((segment, i) => {
-            const shown = segment.text.slice(0, Math.max(0, Math.min(segment.text.length, typedCount - segment.start)));
-            return segment.primary
-              ? <span key={i} style={{ color: 'var(--primary)' }}>{shown}</span>
-              : <span key={i}>{shown}</span>;
-          })}
-          {typedCount < HERO_TEXT_LENGTH && (
-            <span className="typewriter-cursor" style={{ color: 'var(--primary)' }}>|</span>
-          )}
-        </div>
-        <div style={{ fontSize: 16, color: 'var(--ink-soft)', marginTop: 22, maxWidth: 430, lineHeight: 1.55 }}>
-          Una experiencia pensada para ayudarte a explorar tu vocación y tomar decisiones con claridad y propósito.
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 30 }}>
+        <p style={{ color: 'var(--primary-deep)', fontSize: 13, fontWeight: 600, marginBottom: 20 }}>Orientación vocacional para estudiantes en Colombia</p>
+        <h1 className="font-display" style={{ fontWeight: 700, fontSize: 62, lineHeight: 1.04, letterSpacing: '-.03em', color: 'var(--ink)', maxWidth: 660 }}>
+          Descubre quién quieres ser
+        </h1>
+        <p style={{ fontSize: 18, color: 'var(--ink-soft)', marginTop: 24, maxWidth: 510, lineHeight: 1.55 }}>
+          Explora tus intereses, conoce programas de estudio y encuentra un próximo paso que tenga sentido para ti.
+        </p>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 20, marginTop: 32 }}>
           <button
             onClick={() => navigate('/login')}
             style={{
               background: 'var(--primary)', color: 'var(--primary-ink)',
-              padding: '15px 30px', borderRadius: 999,
-              fontWeight: 800, fontSize: 15, border: 'none', cursor: 'pointer',
-              boxShadow: '0 8px 22px var(--primary-glow)',
+              padding: '14px 24px', borderRadius: 10,
+              fontWeight: 600, fontSize: 15, border: 'none', cursor: 'pointer',
             }}
           >
             Empieza gratis
           </button>
-          <a href="#como-funciona" style={{ fontWeight: 700, fontSize: 15, color: 'var(--ink)', textDecoration: 'none' }}>
-            Conocer más →
+          <a href="#como-funciona" style={{ fontWeight: 600, fontSize: 15, color: 'var(--ink)', textDecoration: 'none' }}>
+            Cómo funciona →
           </a>
         </div>
       </div>
 
-      {/* Logo hero */}
-      <div style={{
-        position: 'relative', aspectRatio: '1.15', borderRadius: 30,
-        background: 'linear-gradient(135deg, var(--primary-soft), var(--surface-2))',
-        overflow: 'hidden', display: 'flex', flexDirection: 'column',
-        alignItems: 'center', justifyContent: 'center', gap: 16,
-      }}>
-        <div style={{
-          position: 'absolute', width: '70%', aspectRatio: '1',
-          borderRadius: '50%', background: 'var(--surface)',
-          boxShadow: '0 20px 50px rgba(0,0,0,.08)',
-        }} />
-        <img
-          src="/logo-brota.png"
-          alt="Brota"
-          style={{ position: 'relative', zIndex: 1, height: 110, width: 'auto' }}
-        />
-        <span
-          className="font-display"
-          style={{
-            position: 'relative', zIndex: 1,
-            fontWeight: 800, fontSize: 38, letterSpacing: '-1px',
-            color: 'var(--primary)',
-          }}
-        >
-          BROTA
-        </span>
-        <div style={{
-          position: 'absolute', bottom: '12%', right: '16%',
-          width: 32, height: 32, borderRadius: '50%',
-          background: 'var(--accent)', opacity: .75,
-        }} />
+      <div className="brota-result-preview" aria-label="Ejemplo de resultado vocacional">
+        <div className="brota-preview-topline"><span>Un vistazo a tus intereses</span><span>Vista de ejemplo</span></div>
+        <div className="brota-preview-body">
+          <span className="brota-preview-eyebrow">Tu punto de partida</span>
+          <h2 className="font-display">Explora lo que te mueve</h2>
+          <p>El test organiza tus intereses para que puedas comparar caminos de estudio con más claridad.</p>
+          <div className="brota-interest-list">
+            {[
+              { label: 'Tecnología', width: '84%' },
+              { label: 'Salud', width: '64%' },
+              { label: 'Arte', width: '42%' },
+            ].map(({ label, width }) => (
+              <div className="brota-interest-row" key={label}>
+                <span>{label}</span><div><span style={{ width }} /></div>
+              </div>
+            ))}
+          </div>
+          <div className="brota-preview-note"><img src="/icons/icon-ruta.svg" alt="" /> Intereses, programas y rutas en un solo lugar</div>
+        </div>
       </div>
     </section>
   );
@@ -203,15 +149,15 @@ function Hero() {
 
 function TrustBar() {
   return (
-    <div style={{
-      background: 'var(--primary-soft)', padding: '14px 40px',
-      display: 'flex', justifyContent: 'space-between',
-      fontSize: 13, fontWeight: 600, color: 'var(--primary-deep)',
+    <div className="brota-trust-bar" style={{
+      background: 'var(--surface)', padding: '18px 40px', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)',
+      display: 'flex', justifyContent: 'space-between', gap: 16,
+      fontSize: 13, fontWeight: 500, color: 'var(--ink-soft)',
     }}>
-      <span>✓ 100% gratuito</span>
-      <span>👤 Sin barreras</span>
-      <span>🎯 Resultados personalizados</span>
-      <span>🌱 Hecho para jóvenes</span>
+      <span>Gratuito para estudiantes</span>
+      <span>Explora tus intereses</span>
+      <span>Conoce programas académicos</span>
+      <span>Encuentra rutas para seguir</span>
     </div>
   );
 }
@@ -220,30 +166,32 @@ function TrustBar() {
 
 function ComoFunciona() {
   return (
-    <section id="como-funciona" style={{ padding: '48px 40px 30px' }}>
-      <div className="font-display" style={{ textAlign: 'center', fontWeight: 800, fontSize: 28, color: 'var(--ink)' }}>
+    <section id="como-funciona" className="brota-landing-section" style={{ padding: '80px 40px 40px' }}>
+      <div className="font-display" style={{ fontWeight: 700, fontSize: 32, color: 'var(--ink)' }}>
         Tu camino en 3 pasos
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 18, marginTop: 26 }}>
-        {PASOS.map(({ num, tint, numColor, icon, titulo, desc }) => (
+      <div className="brota-steps-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 16, marginTop: 32 }}>
+        {PASOS.map(({ num, icon, titulo, desc }) => (
           <div key={num} style={{
             background: 'var(--surface)', border: '1px solid var(--line)',
-            borderRadius: 20, padding: 24, boxShadow: 'var(--shadow)',
+            borderRadius: 16, padding: 24,
           }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <span style={{
-                width: 38, height: 38, borderRadius: '50%',
-                background: tint, color: numColor,
+                color: 'var(--primary-deep)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontFamily: "'Bricolage Grotesque',sans-serif", fontWeight: 800, fontSize: 15,
+                fontFamily: "'Bricolage Grotesque',sans-serif", fontWeight: 700, fontSize: 13,
               }}>{num}</span>
-              <span style={{ fontSize: 24 }}>{icon}</span>
+              <img src={icon} alt="" style={{ width: 20, height: 20, opacity: .7 }} />
             </div>
-            <div className="font-display" style={{ fontWeight: 700, fontSize: 17, marginTop: 16, color: 'var(--ink)' }}>{titulo}</div>
-            <div style={{ fontSize: 13, color: 'var(--ink-soft)', marginTop: 7, lineHeight: 1.5 }}>{desc}</div>
+            <div className="font-display" style={{ fontWeight: 600, fontSize: 18, marginTop: 24, color: 'var(--ink)' }}>{titulo}</div>
+            <div style={{ fontSize: 14, color: 'var(--ink-soft)', marginTop: 8, lineHeight: 1.5 }}>{desc}</div>
           </div>
         ))}
       </div>
+      <Link to="/saber-mas" style={{ display: 'inline-block', marginTop: 24, color: 'var(--primary)', fontSize: 14, fontWeight: 600, textDecoration: 'none' }}>
+        Conoce el proceso completo →
+      </Link>
     </section>
   );
 }
@@ -252,26 +200,22 @@ function ComoFunciona() {
 
 function Beneficios() {
   return (
-    <section id="beneficios" style={{ padding: '32px 40px' }}>
+    <section id="beneficios" className="brota-landing-section" style={{ padding: '40px 40px 80px' }}>
       <div className="font-display" style={{
-        textAlign: 'center', fontWeight: 800, fontSize: 26, lineHeight: 1.25, color: 'var(--ink)',
+        fontWeight: 700, fontSize: 32, lineHeight: 1.2, color: 'var(--ink)',
       }}>
         No se trata de elegir "bien".<br />
         Se trata de elegir lo <span style={{ color: 'var(--primary)' }}>tuyo.</span>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 16, marginTop: 28 }}>
-        {BENEFITS.map(({ icon, tint, titulo, desc }) => (
+      <div className="brota-benefits-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 16, marginTop: 32 }}>
+        {BENEFITS.map(({ icon, titulo, desc }) => (
           <div key={titulo} style={{
             background: 'var(--surface)', border: '1px solid var(--line)',
-            borderRadius: 18, padding: 22, boxShadow: 'var(--shadow)', textAlign: 'center',
+            borderRadius: 16, padding: 24,
           }}>
-            <div style={{
-              width: 48, height: 48, borderRadius: 14, background: tint,
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: 23, margin: '0 auto',
-            }}>{icon}</div>
-            <div style={{ fontWeight: 700, fontSize: 14.5, marginTop: 14, color: 'var(--ink)' }}>{titulo}</div>
-            <div style={{ fontSize: 12.5, color: 'var(--ink-soft)', marginTop: 6, lineHeight: 1.45 }}>{desc}</div>
+            <img src={icon} alt="" style={{ width: 20, height: 20, opacity: .7 }} />
+            <div style={{ fontWeight: 600, fontSize: 15, marginTop: 20, color: 'var(--ink)' }}>{titulo}</div>
+            <div style={{ fontSize: 13, color: 'var(--ink-soft)', marginTop: 8, lineHeight: 1.5 }}>{desc}</div>
           </div>
         ))}
       </div>
@@ -283,18 +227,20 @@ function Beneficios() {
 
 function Testimonial() {
   return (
-    <section id="testimonios" style={{ padding: '18px 40px 32px' }}>
+    <section id="testimonios" className="brota-landing-section" style={{ padding: '0 40px 80px' }}>
       <div style={{
-        background: 'var(--primary-soft)', borderRadius: 20, padding: '30px 34px',
+        background: 'var(--surface-2)', borderRadius: 16, padding: '32px 40px',
         display: 'flex', alignItems: 'center', gap: 20,
         position: 'relative', overflow: 'hidden',
       }}>
-        <span className="font-display" style={{
-          fontWeight: 800, fontSize: 56, color: 'var(--primary)',
-          lineHeight: 0.6, alignSelf: 'flex-start', flexShrink: 0,
-        }}>"</span>
-        <div className="font-display" style={{ fontWeight: 700, fontSize: 21, lineHeight: 1.35, color: 'var(--ink)', flex: 1 }}>
-          Pensé que ya lo tenía todo claro, hasta que entendí que descubrirlo también es avanzar.
+        <div style={{ flex: 1 }}>
+          <div style={{ color: 'var(--primary-deep)', fontSize: 13, fontWeight: 600, marginBottom: 12 }}>Acompañamiento</div>
+          <div className="font-display" style={{ fontWeight: 600, fontSize: 24, lineHeight: 1.3, color: 'var(--ink)' }}>
+            Tu camino no termina en un resultado
+          </div>
+          <p style={{ color: 'var(--ink-soft)', fontSize: 14, lineHeight: 1.6, maxWidth: 580, marginTop: 12 }}>
+            Después del test puedes explorar profesiones, revisar rutas formativas y conversar en la comunidad.
+          </p>
         </div>
         <svg width="90" height="90" viewBox="0 0 32 32" fill="none" style={{ opacity: .5, flexShrink: 0 }}>
           <path d="M16 31 V13" stroke="var(--primary)" strokeWidth="2.6"/>
@@ -313,11 +259,11 @@ function FooterCTA() {
   return (
     <section style={{ padding: '0 40px 40px' }}>
       <div style={{
-        background: 'linear-gradient(120deg, var(--primary-deep), var(--primary))',
-        borderRadius: 24, padding: 44, textAlign: 'center', color: '#fff',
+        background: 'var(--primary-fill)',
+        borderRadius: 16, padding: 48, textAlign: 'center', color: '#fff',
         position: 'relative', overflow: 'hidden',
       }}>
-        <div className="font-display" style={{ fontWeight: 800, fontSize: 30 }}>
+        <div className="font-display" style={{ fontWeight: 700, fontSize: 30 }}>
           Tu futuro empieza con un brote.
         </div>
         <div style={{ fontSize: 15, opacity: .92, marginTop: 10 }}>
@@ -326,9 +272,9 @@ function FooterCTA() {
         <button
           onClick={() => navigate('/login')}
           style={{
-            display: 'inline-block', background: '#fff', color: 'var(--primary-deep)',
-            padding: '15px 34px', borderRadius: 999,
-            fontWeight: 800, fontSize: 15, marginTop: 24,
+            display: 'inline-block', background: '#fff', color: 'var(--primary-fill)',
+            padding: '14px 28px', borderRadius: 10,
+            fontWeight: 700, fontSize: 15, marginTop: 24,
             border: 'none', cursor: 'pointer',
           }}
         >
@@ -349,12 +295,12 @@ function FooterCTA() {
 
 function Footer() {
   return (
-    <footer style={{
+    <footer className="brota-landing-footer" style={{
       borderTop: '1px solid var(--line)', padding: '24px 40px',
       display: 'flex', alignItems: 'center', justifyContent: 'space-between',
       fontSize: 13, color: 'var(--ink-soft)',
     }}>
-      <span className="font-display" style={{ fontWeight: 800, fontSize: 16, color: 'var(--ink)' }}>BROTA</span>
+      <span className="font-display" style={{ fontWeight: 700, fontSize: 16, color: 'var(--ink)' }}>BROTA</span>
       <div style={{ display: 'flex', gap: 26, fontWeight: 600 }}>
         {[
           { label: 'Servicios', to: '/servicios' },
@@ -365,7 +311,7 @@ function Footer() {
           <Link key={label} to={to} style={{ color: 'var(--ink-soft)', textDecoration: 'none' }}>{label}</Link>
         ))}
       </div>
-      <span>Hecho con 💚 para jóvenes como tú.</span>
+      <span>Orientación vocacional para elegir con claridad</span>
     </footer>
   );
 }
