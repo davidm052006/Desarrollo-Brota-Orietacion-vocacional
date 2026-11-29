@@ -46,6 +46,32 @@ function Campo({ label, value, onChange, type = 'text' }) {
   );
 }
 
+// Fila de solo lectura: muestra el dato guardado o un guion si falta.
+function Dato({ label, valor }) {
+  return (
+    <div>
+      <div style={labelStyle}>{label}</div>
+      <div style={{ fontSize: 14, color: valor ? 'var(--ink)' : 'var(--ink-soft)' }}>{valor || '—'}</div>
+    </div>
+  );
+}
+
+const FORM_VACIO = { nombre: '', apellido: '', ciudad: '', nivel_educativo: '' };
+const FECHA_VACIA = { dia: '', mes: '', anio: '' };
+
+const botonPrimario = (deshabilitado) => ({
+  background: 'var(--primary)', color: 'var(--primary-ink)', fontWeight: 700,
+  fontSize: 13, padding: '9px 18px', borderRadius: 10, border: 'none',
+  cursor: deshabilitado ? 'not-allowed' : 'pointer', opacity: deshabilitado ? 0.6 : 1,
+  fontFamily: 'inherit',
+});
+
+const botonSecundario = {
+  background: 'none', color: 'var(--ink)', fontWeight: 700, fontSize: 13,
+  padding: '9px 18px', borderRadius: 10, border: '1px solid var(--line)',
+  cursor: 'pointer', fontFamily: 'inherit',
+};
+
 function Mensaje({ estado }) {
   if (!estado) return null;
   return (
@@ -60,8 +86,11 @@ export default function Perfil({ user, isDemoMode = false }) {
   const [profile, setProfile] = useState(null);
   const [loadingProfile, setLoadingProfile] = useState(true);
 
-  const [form, setForm] = useState({ nombre: '', apellido: '', ciudad: '', edad: '', nivel_educativo: '' });
-  const [fechaNac, setFechaNac] = useState({ dia: '', mes: '', anio: '' });
+  const [form, setForm] = useState(FORM_VACIO);
+  const [fechaNac, setFechaNac] = useState(FECHA_VACIA);
+  // Copia de lo guardado: Cancelar vuelve a esto y sirve para saber si hay cambios.
+  const [original, setOriginal] = useState({ form: FORM_VACIO, fechaNac: FECHA_VACIA });
+  const [editando, setEditando] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [msg, setMsg] = useState(null);
 
@@ -70,17 +99,21 @@ export default function Perfil({ user, isDemoMode = false }) {
     obtenerPerfil(user.id).then(({ success, data }) => {
       if (success) {
         setProfile(data);
-        setForm({
+        const datos = {
           nombre: data.nombre || '',
           apellido: data.apellido || '',
           ciudad: data.ciudad || '',
           nivel_educativo: data.nivel_educativo || '',
-        });
+        };
         // Antes solo se guardaba la edad, no la fecha exacta — si ya tenía
         // edad cargada, solo podemos estimar el año, día y mes quedan vacíos.
-        if (data.edad) {
-          setFechaNac(f => ({ ...f, anio: String(ANIO_ACTUAL - data.edad) }));
-        }
+        const fecha = data.edad ? { ...FECHA_VACIA, anio: String(ANIO_ACTUAL - data.edad) } : FECHA_VACIA;
+        setForm(datos);
+        setFechaNac(fecha);
+        setOriginal({ form: datos, fechaNac: fecha });
+      } else {
+        // Sin perfil no hay nada que mostrar en lectura: se abre directo el formulario.
+        setEditando(true);
       }
       setLoadingProfile(false);
     });
@@ -90,6 +123,22 @@ export default function Perfil({ user, isDemoMode = false }) {
   // backend/src/controllers/authController.js en el registro) — si todavía
   // no se tocó la fecha, cae a la edad ya guardada en el perfil.
   const edadCalculada = calcularEdad(fechaNac.dia, fechaNac.mes, fechaNac.anio) ?? profile?.edad ?? null;
+
+  const hayCambios =
+    JSON.stringify(form) !== JSON.stringify(original.form) ||
+    JSON.stringify(fechaNac) !== JSON.stringify(original.fechaNac);
+
+  function empezarEdicion() {
+    setMsg(null);
+    setEditando(true);
+  }
+
+  function cancelarEdicion() {
+    setForm(original.form);
+    setFechaNac(original.fechaNac);
+    setMsg(null);
+    setEditando(false);
+  }
 
   async function guardarPerfil() {
     setMsg(null);
@@ -107,11 +156,14 @@ export default function Perfil({ user, isDemoMode = false }) {
     setGuardando(true);
     const { success, error } = await actualizarPerfil(user.id, { ...form, edad: edadCalculada });
     setGuardando(false);
-    setMsg(
-      success
-        ? { tipo: 'ok', texto: 'Cambios guardados.' }
-        : { tipo: 'error', texto: error || 'No se pudo guardar. Intentá de nuevo.' }
-    );
+    if (success) {
+      setOriginal({ form, fechaNac });
+      setProfile(p => ({ ...p, ...form, edad: edadCalculada }));
+      setEditando(false);
+      setMsg({ tipo: 'ok', texto: 'Cambios guardados.' });
+    } else {
+      setMsg({ tipo: 'error', texto: error || 'No se pudo guardar. Intentá de nuevo.' });
+    }
   }
 
   const profileFull = { ...profile, email: user?.email };
@@ -168,6 +220,25 @@ export default function Perfil({ user, isDemoMode = false }) {
             background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 20,
             padding: '24px 26px',
           }}>
+            {!editando ? (
+              <>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 18 }}>
+                  <Dato label="Nombre" valor={form.nombre} />
+                  <Dato label="Apellido" valor={form.apellido} />
+                  <Dato label="Ciudad" valor={form.ciudad} />
+                  <Dato label="Edad" valor={edadCalculada != null ? `${edadCalculada} años` : ''} />
+                  <div style={{ gridColumn: '1 / -1' }}>
+                    <Dato label="Nivel educativo" valor={form.nivel_educativo} />
+                  </div>
+                </div>
+                <button onClick={empezarEdicion} disabled={isDemoMode} style={botonPrimario(isDemoMode)}>
+                  Editar perfil
+                </button>
+                {isDemoMode && <p style={{ fontSize: 12, color: 'var(--ink-soft)', marginTop: 10 }}>No disponible en modo demo.</p>}
+                <Mensaje estado={msg} />
+              </>
+            ) : (
+            <>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 14 }}>
               <Campo label="Nombre" value={form.nombre} onChange={v => setForm(f => ({ ...f, nombre: v }))} />
               <Campo label="Apellido" value={form.apellido} onChange={v => setForm(f => ({ ...f, apellido: v }))} />
@@ -218,20 +289,25 @@ export default function Perfil({ user, isDemoMode = false }) {
                 />
               </div>
             </div>
-            <button
-              onClick={guardarPerfil}
-              disabled={guardando || isDemoMode}
-              style={{
-                background: 'var(--primary)', color: 'var(--primary-ink)', fontWeight: 700,
-                fontSize: 13, padding: '9px 18px', borderRadius: 10, border: 'none',
-                cursor: isDemoMode ? 'not-allowed' : 'pointer', opacity: guardando || isDemoMode ? 0.6 : 1,
-                fontFamily: 'inherit',
-              }}
-            >
-              {guardando ? 'Guardando…' : 'Guardar cambios'}
-            </button>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <button
+                onClick={guardarPerfil}
+                disabled={guardando || isDemoMode || !hayCambios}
+                style={botonPrimario(guardando || isDemoMode || !hayCambios)}
+              >
+                {guardando ? 'Guardando…' : 'Guardar cambios'}
+              </button>
+              <button onClick={cancelarEdicion} disabled={guardando} style={botonSecundario}>
+                Cancelar
+              </button>
+            </div>
+            {!hayCambios && !msg && !isDemoMode && (
+              <p style={{ fontSize: 12, color: 'var(--ink-soft)', marginTop: 10 }}>Todavía no hay cambios para guardar.</p>
+            )}
             {isDemoMode && <p style={{ fontSize: 12, color: 'var(--ink-soft)', marginTop: 10 }}>No disponible en modo demo.</p>}
             <Mensaje estado={msg} />
+            </>
+            )}
           </div>
           </>
         )}
