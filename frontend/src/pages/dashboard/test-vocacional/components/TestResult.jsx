@@ -6,6 +6,8 @@ import {
 import { Radar } from 'react-chartjs-2';
 import { obtenerRecomendaciones, marcarRecomendacionVista } from '../../../../services/perfilService';
 import { getAreaChartColor, getCssVar } from '../../../../utils/areaColors';
+import { getCategoriaInfo } from '../../../../utils/vocacionalCategorias';
+import { agruparPorAfinidad } from '../agruparPorAfinidad';
 import { exportarElementoAPDF } from '../../../../utils/exportarPDF';
 
 ChartJS.register(RadialLinearScale, PointElement, LineElement, Filler, Tooltip, Legend);
@@ -119,6 +121,53 @@ function ProgramaCard({ rec, onVer }) {
         )}
       </div>
     </div>
+  );
+}
+
+// Una sección por afinidad (sugerencia 3 de la evaluación del 25 nov); el
+// agrupado está en ../agruparPorAfinidad.js.
+const RANGO_AFINIDAD = ['Tu afinidad principal', 'Tu segunda afinidad', 'Tu tercera afinidad'];
+
+function AfinidadSeccion({ grupo, onVer }) {
+  const info = getCategoriaInfo(grupo.clave, grupo.rango);
+  const color = getAreaChartColor(grupo.clave);
+  const tituloId = `afinidad-${grupo.clave}`;
+
+  return (
+    <section aria-labelledby={tituloId} style={{ borderTop: grupo.rango > 0 ? '1px solid var(--line)' : 'none', paddingTop: grupo.rango > 0 ? 20 : 0 }}>
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, marginBottom: 12 }}>
+        <div style={{
+          width: 40, height: 40, borderRadius: 12, flexShrink: 0, background: color.fill,
+          display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20,
+        }}>
+          {info.icono ? <img src={info.icono} alt="" style={{ width: 22, height: 22 }} /> : grupo.emoji}
+        </div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink-soft)', textTransform: 'uppercase', letterSpacing: 1 }}>
+            {RANGO_AFINIDAD[grupo.rango]}
+          </div>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+            <h3 id={tituloId} className="font-display" style={{ fontSize: 16, fontWeight: 800, margin: 0, color: color.line }}>
+              {grupo.categoria}
+            </h3>
+            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink-soft)' }}>{grupo.porcentaje}%</span>
+          </div>
+          {info.descripcion && (
+            <p style={{ fontSize: 12, color: 'var(--ink-soft)', lineHeight: 1.45, margin: '4px 0 0' }}>{info.descripcion}</p>
+          )}
+        </div>
+      </div>
+
+      {grupo.programas.length > 0 ? (
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          {grupo.programas.map(rec => <ProgramaCard key={rec.id} rec={rec} onVer={onVer} />)}
+        </div>
+      ) : (
+        <p style={{ fontSize: 12.5, color: 'var(--ink-soft)', margin: 0 }}>
+          Todavía no tenemos programas de esta área para recomendarte. Puedes buscarlos en Profesiones.
+        </p>
+      )}
+    </section>
   );
 }
 
@@ -320,6 +369,8 @@ export default function TestResult({
     onVerPrograma(rec);
   };
 
+  const porAfinidad = agruparPorAfinidad(recomendaciones, scores, RANGO_AFINIDAD.length);
+
   const perfil = perfilPrincipal ?? { emoji: '🎯', titulo: 'Tu perfil', descripcion: '', clave: null };
   const colorPerfil = getAreaChartColor(perfil.clave);
 
@@ -447,7 +498,9 @@ export default function TestResult({
       }}>
         <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 6 }}>🎓 Programas recomendados para ti</div>
         <p style={{ fontSize: 12, color: 'var(--ink-soft)', lineHeight: 1.5, margin: '0 0 16px' }}>
-          Se priorizan programas relacionados con tus áreas de interés. La afinidad es una guía para explorar opciones, no una decisión por ti.
+          {porAfinidad
+            ? 'Organizados por cada una de tus afinidades, de la más fuerte a la menos. La afinidad es una guía para explorar opciones, no una decisión por ti.'
+            : 'Se priorizan programas relacionados con tus áreas de interés. La afinidad es una guía para explorar opciones, no una decisión por ti.'}
         </p>
 
         {cargando && (
@@ -490,13 +543,29 @@ export default function TestResult({
           </div>
         )}
 
-        {!cargando && !error && recomendaciones.length > 0 && (
+        {!cargando && !error && recomendaciones.length > 0 && (porAfinidad ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            {porAfinidad.grupos.map(grupo => (
+              <AfinidadSeccion key={grupo.clave} grupo={grupo} onVer={handleVerPrograma} />
+            ))}
+            {porAfinidad.otras.length > 0 && (
+              <section aria-labelledby="afinidad-otras" style={{ borderTop: '1px solid var(--line)', paddingTop: 20 }}>
+                <h3 id="afinidad-otras" className="font-display" style={{ fontSize: 15, fontWeight: 800, margin: '0 0 12px' }}>
+                  Otras opciones para ti
+                </h3>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                  {porAfinidad.otras.map(rec => <ProgramaCard key={rec.id} rec={rec} onVer={handleVerPrograma} />)}
+                </div>
+              </section>
+            )}
+          </div>
+        ) : (
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             {recomendaciones.map(rec => (
               <ProgramaCard key={rec.id} rec={rec} onVer={handleVerPrograma} />
             ))}
           </div>
-        )}
+        ))}
       </div>
 
       {/* Acciones */}

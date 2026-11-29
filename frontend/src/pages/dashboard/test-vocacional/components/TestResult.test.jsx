@@ -2,7 +2,7 @@
 // recomendaciones (con reintento), detalle del programa y exportar a PDF.
 // perfilService y la exportación son stubs; el radar no se dibuja en jsdom.
 import { it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 const perfil = vi.hoisted(() => ({ obtenerRecomendaciones: vi.fn(), marcarRecomendacionVista: vi.fn() }));
@@ -12,6 +12,7 @@ vi.mock('../../../../utils/exportarPDF', () => pdf);
 vi.mock('react-chartjs-2', () => ({ Radar: ({ data }) => <div data-testid="radar">{data.labels.flat().join('|')}</div> }));
 
 import TestResult from './TestResult';
+import { agruparPorAfinidad } from '../agruparPorAfinidad';
 
 const PRINCIPAL = { emoji: '💻', titulo: 'Tecnología', descripcion: 'Te gusta resolver problemas', clave: 'tecnologia' };
 const SCORES = [
@@ -122,4 +123,66 @@ it('exporta el resultado a PDF y dispara las acciones finales', async () => {
 it('perfil con ícono usa imagen en vez de emoji', () => {
   const { container } = render(<TestResult perfilPrincipal={{ ...PRINCIPAL, icono: '/i.svg' }} perfilSecundario={{ icono: '/s.svg', titulo: 'Arte' }} />);
   expect(container.querySelectorAll('img[src="/i.svg"], img[src="/s.svg"]')).toHaveLength(2);
+});
+
+// Observaciones de la evaluación (25 nov), sugerencia 3: una sección por afinidad.
+const SCORES_CLAVE = [
+  { clave: 'tecnologia', categoria: 'Tecnología e Innovación', porcentaje: 100, emoji: '💻' },
+  { clave: 'salud', categoria: 'Salud y Bienestar', porcentaje: 60, emoji: '🏥' },
+  { clave: 'ambiental', categoria: 'Medio Ambiente y Sostenibilidad', porcentaje: 40, emoji: '🌿' },
+  { clave: 'arte', categoria: 'Arte y Creatividad', porcentaje: 20, emoji: '🎨' },
+];
+const REC_SALUD = { id: 'r4', nombre: 'Medicina', compatibilidad: 80, area: 'salud', institucion: 'UdeA' };
+
+it('agruparPorAfinidad reparte por área (con alias) y deja aparte lo que no encaja', () => {
+  const recAmbiente = { id: 'r5', nombre: 'Ing. Ambiental', area: 'ambiente' };
+  const { grupos, otras } = agruparPorAfinidad([REC_COMPLETA, REC_SALUD, recAmbiente, REC_BAJA], SCORES_CLAVE);
+
+  expect(grupos.map(g => g.clave)).toEqual(['tecnologia', 'salud', 'ambiental']);
+  expect(grupos.map(g => g.programas.map(p => p.id))).toEqual([['r1'], ['r4'], ['r5']]);
+  expect(grupos.map(g => g.rango)).toEqual([0, 1, 2]);
+  expect(otras.map(p => p.id)).toEqual(['r3']);
+});
+
+it('agruparPorAfinidad sin claves en los scores devuelve null (se usa la cuadrícula de siempre)', () => {
+  expect(agruparPorAfinidad([REC_COMPLETA], SCORES)).toBeNull();
+  expect(agruparPorAfinidad([REC_COMPLETA], [])).toBeNull();
+});
+
+it('muestra una sección por afinidad con su título, porcentaje y sus programas', async () => {
+  perfil.obtenerRecomendaciones.mockResolvedValue({ success: true, data: [REC_COMPLETA, REC_SALUD, REC_BAJA] });
+  render(<TestResult resultadoId="res-1" perfilPrincipal={PRINCIPAL} scores={SCORES_CLAVE} />);
+
+  const tecno = await screen.findByRole('region', { name: 'Tecnología e Innovación' });
+  const salud = screen.getByRole('region', { name: 'Salud y Bienestar' });
+  const ambiente = screen.getByRole('region', { name: 'Medio Ambiente y Sostenibilidad' });
+  const otras = screen.getByRole('region', { name: 'Otras opciones para ti' });
+
+  expect(within(tecno).getByText('Tu afinidad principal')).toBeInTheDocument();
+  expect(within(tecno).getByText('100%')).toBeInTheDocument();
+  expect(within(tecno).getByText('Ingeniería de Sistemas')).toBeInTheDocument();
+  expect(within(tecno).queryByText('Medicina')).toBeNull();
+
+  expect(within(salud).getByText('Tu segunda afinidad')).toBeInTheDocument();
+  expect(within(salud).getByText('Medicina')).toBeInTheDocument();
+
+  expect(within(ambiente).getByText('Tu tercera afinidad')).toBeInTheDocument();
+  expect(within(ambiente).getByText(/Todavía no tenemos programas de esta área/)).toBeInTheDocument();
+
+  expect(within(otras).getByText('Archivo')).toBeInTheDocument();
+  // La cuarta afinidad no tiene sección
+  expect(screen.queryByRole('region', { name: 'Arte y Creatividad' })).toBeNull();
+  expect(screen.getByText(/Organizados por cada una de tus afinidades/)).toBeInTheDocument();
+});
+
+it('sin programas fuera de las afinidades no muestra "Otras opciones"; abrir uno sigue funcionando', async () => {
+  perfil.obtenerRecomendaciones.mockResolvedValue({ success: true, data: [REC_COMPLETA, REC_SALUD] });
+  const user = userEvent.setup();
+  render(<TestResult resultadoId="res-1" perfilPrincipal={PRINCIPAL} scores={SCORES_CLAVE.slice(0, 2)} />);
+
+  await user.click(await screen.findByText('Medicina'));
+
+  expect(screen.queryByRole('region', { name: 'Otras opciones para ti' })).toBeNull();
+  expect(screen.getByText('80% de afinidad estimada')).toBeInTheDocument();
+  expect(perfil.marcarRecomendacionVista).toHaveBeenCalledWith('r4');
 });
