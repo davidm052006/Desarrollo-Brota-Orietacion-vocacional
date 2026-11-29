@@ -11,9 +11,13 @@
     "start": "node src/server.js",
     "test": "jest --runInBand",
     "test:coverage": "jest --runInBand --coverage",
-    "test:integracion": "jest --runInBand tests/integracion"
+    "test:integracion": "jest --runInBand tests/integracion",
+    "rag:indexar": "node scripts/rag_indexar_programas.js",
+    "rag:preguntar": "node scripts/rag_preguntar.js"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@huggingface/transformers": "^4.3.2",
     "@supabase/supabase-js": "2.108.1",
     "cors": "2.8.6",
     "dotenv": "17.4.2",
