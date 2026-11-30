@@ -13,33 +13,83 @@ function simularRespuesta(body, status = 200, contentType = 'application/json') 
   }));
 }
 
-describe('Semana 5 / David — contrato HTTP de programasService', () => {
+describe('Semana 6 / Edward — contratos de respuesta de programasService', () => {
   it('devuelve datos y metadatos de una respuesta exitosa', async () => {
-    simularRespuesta({ success: true, data: [{ id: 'p-1', nombre: 'Ingeniería' }], total: 1, page: 1, limit: 24, totalPages: 1 });
-    const resultado = await obtenerProgramas({ area: 'tecnologia' });
-    expect(resultado.success).toBe(true);
-    expect(resultado.data).toEqual([{ id: 'p-1', nombre: 'Ingeniería' }]);
-    expect(resultado.total).toBe(1);
-    expect(fetch).toHaveBeenCalledWith(expect.stringContaining('area=tecnologia'));
+    simularRespuesta({
+      success: true,
+      data: [{
+        id: 'p-1',
+        nombre: 'Ingeniería',
+        tipo: 'Profesional',
+        area_academica: 'tecnologia',
+        duracion: '10 semestres',
+        modalidad: 'Presencial',
+        costo_matricula: 1000000,
+        instituciones: null,
+      }],
+      total: 2,
+      page: 1,
+      limit: 1,
+      totalPages: 2,
+    });
+
+    const resultado = await obtenerProgramas({ page: 1, limit: 1 });
+
+    expect(resultado).toEqual({
+      success: true,
+      data: [{
+        id: 'p-1',
+        nombre: 'Ingeniería',
+        tipo: 'Profesional',
+        area_academica: 'tecnologia',
+        duracion: '10 semestres',
+        modalidad: 'Presencial',
+        costo_matricula: 1000000,
+        instituciones: null,
+      }],
+      total: 2,
+      page: 1,
+      limit: 1,
+      totalPages: 2,
+    });
+    expect(fetch).toHaveBeenCalledWith(expect.stringMatching(
+      /\/api\/programas\?page=1&limit=1$/,
+    ));
   });
 
-  it('reporta un error 500 sin presentar resultados como exitosos', async () => {
-    simularRespuesta({ success: false, error: 'Servicio no disponible' }, 500);
+  it('convierte el 404 JSON del backend en un error consumible por la interfaz', async () => {
+    simularRespuesta({ success: false, message: 'Ruta no encontrada' }, 404);
+
     const resultado = await obtenerProgramas();
-    expect(resultado.success).toBe(false);
-    expect(resultado.error).toBe('Servicio no disponible');
+
+    expect(resultado).toEqual({
+      success: false,
+      error: 'Ruta no encontrada',
+      data: [],
+      total: 0,
+    });
   });
 
-  it('entrega el mensaje de validación 422', async () => {
-    simularRespuesta({ success: false, error: 'Filtro inválido' }, 422);
-    const resultado = await obtenerProgramas({ search: '###' });
-    expect(resultado.success).toBe(false);
-    expect(resultado.error).toBe('Filtro inválido');
+  it('convierte el 500 genérico del backend en un error consumible por la interfaz', async () => {
+    simularRespuesta({ success: false, message: 'Error interno del servidor' }, 500);
+
+    const resultado = await obtenerProgramas({ page: -1 });
+
+    expect(resultado).toEqual({
+      success: false,
+      error: 'Error interno del servidor',
+      data: [],
+      total: 0,
+    });
+    expect(fetch).toHaveBeenCalledWith(expect.stringMatching(
+      /\/api\/programas\?page=-1&limit=24$/,
+    ));
   });
 
   it('no rompe la interfaz si el servidor responde HTML', async () => {
     simularRespuesta(null, 502, 'text/html');
     const resultado = await obtenerProgramas();
+
     expect(resultado).toMatchObject({ success: false, data: [], total: 0 });
   });
 });
