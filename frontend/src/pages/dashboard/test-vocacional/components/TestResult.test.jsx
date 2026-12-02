@@ -9,6 +9,8 @@ const perfil = vi.hoisted(() => ({ obtenerRecomendaciones: vi.fn(), marcarRecome
 vi.mock('../../../../services/perfilService', () => perfil);
 const pdf = vi.hoisted(() => ({ exportarElementoAPDF: vi.fn().mockResolvedValue() }));
 vi.mock('../../../../utils/exportarPDF', () => pdf);
+const programas = vi.hoisted(() => ({ obtenerOpcionesCarrera: vi.fn() }));
+vi.mock('../../../../services/programasService', () => programas);
 vi.mock('react-chartjs-2', () => ({ Radar: ({ data }) => <div data-testid="radar">{data.labels.flat().join('|')}</div> }));
 
 import TestResult from './TestResult';
@@ -185,4 +187,41 @@ it('sin programas fuera de las afinidades no muestra "Otras opciones"; abrir uno
   expect(screen.queryByRole('region', { name: 'Otras opciones para ti' })).toBeNull();
   expect(screen.getByText('80% de afinidad estimada')).toBeInTheDocument();
   expect(perfil.marcarRecomendacionVista).toHaveBeenCalledWith('r4');
+});
+
+// Observación 2 (25 nov): una carrera = una recomendación, y desde ella se ven
+// todas las instituciones que la ofrecen.
+it('resultados guardados antes del cambio: la misma carrera en otra institución no se repite', async () => {
+  perfil.obtenerRecomendaciones.mockResolvedValue({
+    success: true,
+    data: [REC_COMPLETA, { ...REC_COMPLETA, id: 'r1b', nombre: 'INGENIERÍA DE SISTEMAS ', institucion: 'UdeA' }, REC_MINIMA],
+  });
+  render(<TestResult resultadoId="res-1" perfilPrincipal={PRINCIPAL} />);
+  expect(await screen.findByText('Ingeniería de Sistemas')).toBeInTheDocument();
+  expect(screen.queryByText('INGENIERÍA DE SISTEMAS')).not.toBeInTheDocument();
+  expect(screen.getByText('Enfermería')).toBeInTheDocument();
+});
+
+it('desde el detalle se abren las otras instituciones de la carrera y su detalle', async () => {
+  programas.obtenerOpcionesCarrera.mockResolvedValue({
+    success: true,
+    data: [
+      { id: 'p1', nombre: 'Ingeniería de Sistemas', area_academica: 'tecnologia', modalidad: 'Presencial',
+        instituciones: { nombre: 'UNAL', ciudad: 'Bogotá', email: 'info@unal.edu.co' } },
+      { id: 'p2', nombre: 'Ingeniería de Sistemas', area_academica: 'tecnologia', modalidad: 'Virtual',
+        instituciones: { nombre: 'UdeA', ciudad: 'Medellín', email: 'info@udea.edu.co' } },
+    ],
+  });
+  const user = userEvent.setup();
+  render(<TestResult resultadoId="res-1" perfilPrincipal={PRINCIPAL} />);
+  await user.click(await screen.findByText('Ingeniería de Sistemas'));
+  await user.click(screen.getByRole('button', { name: 'Ver otras instituciones' }));
+
+  const panel = await screen.findByRole('dialog', { name: 'Ingeniería de Sistemas' });
+  expect(programas.obtenerOpcionesCarrera).toHaveBeenCalledWith('ingenieria de sistemas');
+  expect(await within(panel).findByText('UdeA')).toBeInTheDocument();
+  expect(within(panel).queryByRole('checkbox')).not.toBeInTheDocument();
+
+  await user.click(within(panel).getAllByRole('button', { name: 'Ver detalle' })[1]);
+  expect(await screen.findByRole('link', { name: 'info@udea.edu.co' })).toBeInTheDocument();
 });

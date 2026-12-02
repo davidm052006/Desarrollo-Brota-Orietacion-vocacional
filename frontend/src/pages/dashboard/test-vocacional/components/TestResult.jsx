@@ -8,6 +8,9 @@ import { obtenerRecomendaciones, marcarRecomendacionVista } from '../../../../se
 import { getAreaChartColor, getCssVar } from '../../../../utils/areaColors';
 import { getCategoriaInfo } from '../../../../utils/vocacionalCategorias';
 import { agruparPorAfinidad } from '../agruparPorAfinidad';
+import { quitarCarrerasRepetidas } from '../../../../utils/nombreCarrera';
+import ModalOpcionesCarrera from '../../profesiones/ModalOpcionesCarrera';
+import ModalDetalle from '../../profesiones/ModalDetalle';
 import { exportarElementoAPDF } from '../../../../utils/exportarPDF';
 
 ChartJS.register(RadialLinearScale, PointElement, LineElement, Filler, Tooltip, Legend);
@@ -200,7 +203,7 @@ const chipStyle = {
 // obtenerRecomendaciones (ver perfilController.obtenerRecomendaciones en el
 // backend), ampliado para incluir requisitos/costo del programa y
 // tipo/dirección/contacto de la institución.
-function ProgramaDetalleModal({ rec, onClose }) {
+function ProgramaDetalleModal({ rec, onClose, onVerInstituciones }) {
   const areaInfo = AREA_INFO[rec.area] ?? null;
   const razones = parseRazones(rec.razones);
   const pct = rec.compatibilidad;
@@ -251,7 +254,21 @@ function ProgramaDetalleModal({ rec, onClose }) {
           🎓 <span>Esta opción se relaciona con tus intereses. Explora el programa para ver si también encaja con tus metas.</span>
         </div>
 
-        <div style={{ fontSize: 14, fontWeight: 700, marginTop: 14 }}>{rec.institucion}</div>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 14 }}>
+          <div style={{ fontSize: 14, fontWeight: 700 }}>{rec.institucion}</div>
+          {onVerInstituciones && (
+            <button
+              onClick={() => onVerInstituciones(rec)}
+              style={{
+                fontSize: 12, fontWeight: 700, padding: '7px 12px', borderRadius: 10,
+                border: '1px solid var(--line)', background: 'var(--surface)',
+                color: 'var(--primary)', cursor: 'pointer', flexShrink: 0,
+              }}
+            >
+              Ver otras instituciones
+            </button>
+          )}
+        </div>
         {rec.institucionTipo && (
           <div style={{ fontSize: 12, color: 'var(--ink-soft)' }}>{rec.institucionTipo}</div>
         )}
@@ -339,6 +356,10 @@ export default function TestResult({
   const [error, setError]                     = useState(null);
   const [exportando, setExportando]           = useState(false);
   const [programaAbierto, setProgramaAbierto] = useState(null);
+  // Observación 2 (25 nov): desde una recomendación se ven todas las
+  // instituciones que ofrecen esa carrera, y el detalle de cada una.
+  const [carreraAbierta, setCarreraAbierta]   = useState(null);
+  const [opcionDetalle, setOpcionDetalle]     = useState(null);
   const exportRef = useRef(null);
 
   useEffect(() => {
@@ -352,7 +373,7 @@ export default function TestResult({
       const res = await obtenerRecomendaciones(resultadoId);
       if (!cancelado) {
         if (!res.success) setError(res.error);
-        else setRecomendaciones(res.data ?? []);
+        else setRecomendaciones(quitarCarrerasRepetidas(res.data ?? []));
         setCargando(false);
       }
     })();
@@ -525,7 +546,7 @@ export default function TestResult({
             <button onClick={() => {
               setError(null); setCargando(true);
               obtenerRecomendaciones(resultadoId).then(res => {
-                if (res.success) setRecomendaciones(res.data);
+                if (res.success) setRecomendaciones(quitarCarrerasRepetidas(res.data ?? []));
                 else setError(res.error);
                 setCargando(false);
               });
@@ -587,7 +608,26 @@ export default function TestResult({
       </div>
 
       {programaAbierto && (
-        <ProgramaDetalleModal rec={programaAbierto} onClose={() => setProgramaAbierto(null)} />
+        <ProgramaDetalleModal
+          rec={programaAbierto}
+          onClose={() => setProgramaAbierto(null)}
+          onVerInstituciones={(rec) => {
+            setProgramaAbierto(null);
+            setCarreraAbierta({ nombre: rec.nombre, area_academica: rec.area });
+          }}
+        />
+      )}
+
+      {carreraAbierta && (
+        <ModalOpcionesCarrera
+          carrera={carreraAbierta}
+          onCerrar={() => setCarreraAbierta(null)}
+          onVerDetalle={setOpcionDetalle}
+        />
+      )}
+
+      {opcionDetalle && (
+        <ModalDetalle programa={opcionDetalle} onCerrar={() => setOpcionDetalle(null)} />
       )}
 
     </div>

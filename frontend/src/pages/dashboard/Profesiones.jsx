@@ -1,17 +1,28 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import DashboardLayout from '../../components/Layout/DashboardLayout';
 import {
-  obtenerProgramas,
+  obtenerCarreras,
   obtenerEstadisticas,
 } from '../../services/programasService';
 import { CAT_MAP } from './profesiones/categorias';
 import SkeletonCard from './profesiones/SkeletonCard';
-import ProgramaCard from './profesiones/ProgramaCard';
+import CarreraCard from './profesiones/CarreraCard';
+import ModalOpcionesCarrera from './profesiones/ModalOpcionesCarrera';
 import FilterSidebar from './profesiones/FilterSidebar';
 import ModalComparador from './profesiones/ModalComparador';
 import ModalDetalle from './profesiones/ModalDetalle';
 
 // Los componentes de esta página (tarjeta, filtros, modales) están en ./profesiones/.
+//
+// Observación 2 de la evaluación (25 nov): se lista una tarjeta por carrera
+// ("Derecho · 48 instituciones"), no una por cada pareja carrera–institución.
+// Al abrir una carrera se ven sus instituciones (ModalOpcionesCarrera), y desde
+// ahí el detalle y el comparador de siempre.
+
+// En la barra de comparación todos pueden ser la misma carrera, así que se
+// muestra también la institución: "Derecho · Universidad de Córdoba".
+const etiquetaComparacion = (p) =>
+  p.instituciones?.nombre ? `${p.nombre} · ${p.instituciones.nombre}` : p.nombre;
 
 // ── Componente principal ──────────────────────────────────────────────────────
 export default function Profesiones() {
@@ -24,7 +35,7 @@ export default function Profesiones() {
   const [modalidad, setModalidad] =
     useState(null);
 
-  const [programas, setProgramas] =
+  const [carreras, setCarreras] =
     useState([]);
 
   const [stats, setStats] = useState({
@@ -55,6 +66,10 @@ export default function Profesiones() {
 
   const [mostrarComparador, setMostrarComparador] =
     useState(false);
+
+  // ── Carrera abierta (instituciones que la ofrecen) ─────────────────────────
+  const [carreraAbierta, setCarreraAbierta] =
+    useState(null);
 
   // ── RF4: Detalle del programa ───────────────────────────────────────────────
   const [programaDetalle, setProgramaDetalle] =
@@ -99,8 +114,8 @@ export default function Profesiones() {
     });
   }, []);
 
-  // ── Cargar programas ────────────────────────────────────────────────────────
-  const cargarProgramas = useCallback(
+  // ── Cargar carreras ─────────────────────────────────────────────────────────
+  const cargarCarreras = useCallback(
     async (
       area,
       search,
@@ -113,7 +128,7 @@ export default function Profesiones() {
         setCargandoMas(true);
       }
 
-      const res = await obtenerProgramas({
+      const res = await obtenerCarreras({
         area,
         search,
         page,
@@ -121,7 +136,7 @@ export default function Profesiones() {
       });
 
       if (res.success) {
-        setProgramas((prev) =>
+        setCarreras((prev) =>
           append
             ? [...prev, ...res.data]
             : res.data
@@ -144,7 +159,7 @@ export default function Profesiones() {
     const delay = busqueda ? 350 : 0;
 
     debounceRef.current = setTimeout(() => {
-      cargarProgramas(
+      cargarCarreras(
         categoriaActiva,
         busqueda,
         1,
@@ -157,7 +172,7 @@ export default function Profesiones() {
   }, [
     categoriaActiva,
     busqueda,
-    cargarProgramas,
+    cargarCarreras,
   ]);
 
   // ── Cargar más ──────────────────────────────────────────────────────────────
@@ -166,7 +181,7 @@ export default function Profesiones() {
 
     setPaginaActual(next);
 
-    cargarProgramas(
+    cargarCarreras(
       categoriaActiva,
       busqueda,
       next,
@@ -196,12 +211,12 @@ export default function Profesiones() {
   const catActual =
     CAT_MAP[categoriaActiva];
 
-  // ── Filtro modalidad ────────────────────────────────────────────────────────
-  const programasFiltrados = modalidad
-    ? programas.filter(
-        (p) => p.modalidad === modalidad
+  // ── Filtro modalidad: carreras que se ofrecen en esa modalidad ─────────────
+  const carrerasFiltradas = modalidad
+    ? carreras.filter((c) =>
+        (c.modalidades ?? []).includes(modalidad)
       )
-    : programas;
+    : carreras;
 
   return (
     <DashboardLayout>
@@ -286,7 +301,7 @@ export default function Profesiones() {
                 onChange={(e) =>
                   handleBusquedaChange(e.target.value)
                 }
-                placeholder="Buscar por nombre de programa o institución…"
+                placeholder="Buscar carrera…"
                 style={{
                   flex: 1,
                   border: 'none',
@@ -416,7 +431,7 @@ export default function Profesiones() {
                   {total.toLocaleString(
                     'es-CO'
                   )}{' '}
-                  programas
+                  {total === 1 ? 'carrera' : 'carreras'}
                 </b>{' '}
                 en{' '}
                 {catActual?.label ??
@@ -445,7 +460,7 @@ export default function Profesiones() {
                   />
                 ))}
               </div>
-            ) : programasFiltrados.length ===
+            ) : carrerasFiltradas.length ===
               0 ? (
               <div
                 style={{
@@ -470,7 +485,7 @@ export default function Profesiones() {
                     fontWeight: 600,
                   }}
                 >
-                  No hay programas que
+                  No hay carreras que
                   coincidan.
                 </div>
 
@@ -504,29 +519,13 @@ export default function Profesiones() {
                       'start',
                   }}
                 >
-                  {programasFiltrados.map(
-                    (p) => (
-                      <ProgramaCard
-                        key={p.id}
-                        programa={p}
-                        seleccionado={seleccionados.some(
-                          (s) =>
-                            s.id === p.id
-                        )}
-                        comparaBloqueado={
-                          seleccionados.length >=
-                            3 &&
-                          !seleccionados.some(
-                            (s) =>
-                              s.id ===
-                              p.id
-                          )
-                        }
-                        onToggleComparar={
-                          toggleComparar
-                        }
-                        onAbrirDetalle={
-                          setProgramaDetalle
+                  {carrerasFiltradas.map(
+                    (c) => (
+                      <CarreraCard
+                        key={c.clave}
+                        carrera={c}
+                        onAbrir={
+                          setCarreraAbierta
                         }
                       />
                     )
@@ -555,7 +554,7 @@ export default function Profesiones() {
                       }}
                     >
                       Mostrando{' '}
-                      {programas.length.toLocaleString(
+                      {carreras.length.toLocaleString(
                         'es-CO'
                       )}{' '}
                       de{' '}
@@ -595,7 +594,7 @@ export default function Profesiones() {
                     >
                       {cargandoMas
                         ? 'Cargando…'
-                        : 'Cargar más programas ↓'}
+                        : 'Cargar más carreras ↓'}
                     </button>
                   </div>
                 )}
@@ -725,7 +724,7 @@ export default function Profesiones() {
                     '5px 6px 5px 12px',
                   fontSize: 12,
                   fontWeight: 600,
-                  maxWidth: 180,
+                  maxWidth: 240,
                 }}
               >
                 <span
@@ -738,7 +737,7 @@ export default function Profesiones() {
                       'nowrap',
                   }}
                 >
-                  {p.nombre}
+                  {etiquetaComparacion(p)}
                 </span>
 
                 <button
@@ -758,7 +757,7 @@ export default function Profesiones() {
                     padding: 0,
                     display: 'flex',
                   }}
-                  aria-label={`Quitar ${p.nombre} de la comparación`}
+                  aria-label={`Quitar ${etiquetaComparacion(p)} de la comparación`}
                 >
                   ×
                 </button>
@@ -853,6 +852,25 @@ export default function Profesiones() {
             </button>
           </div>
         </div>
+      )}
+
+      {/* ── Instituciones de la carrera abierta ─────────────────────────────── */}
+      {carreraAbierta && (
+        <ModalOpcionesCarrera
+          carrera={carreraAbierta}
+          onCerrar={() =>
+            setCarreraAbierta(null)
+          }
+          onVerDetalle={
+            setProgramaDetalle
+          }
+          onToggleComparar={
+            toggleComparar
+          }
+          seleccionados={
+            seleccionados
+          }
+        />
       )}
 
       {/* ── RF5: Modal comparador ────────────────────────────────────────────── */}
