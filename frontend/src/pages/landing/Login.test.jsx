@@ -37,8 +37,8 @@ describe('Login', () => {
   it('con credenciales válidas entra al dashboard', async () => {
     auth.loginWithEmail.mockResolvedValue({ success: true });
     const user = montar();
-    await user.type(screen.getByPlaceholderText('Escribe tu correo…'), 'ana@brota.co');
-    await user.type(screen.getByPlaceholderText('Contraseña…'), 'Clave1234');
+    await user.type(screen.getByLabelText('Correo electrónico'), 'ana@brota.co');
+    await user.type(screen.getByLabelText('Contraseña'), 'Clave1234');
     await user.click(screen.getByRole('button', { name: 'Ingresar' }));
     expect(await screen.findByText('Panel del estudiante')).toBeInTheDocument();
     expect(auth.loginWithEmail).toHaveBeenCalledWith('ana@brota.co', 'Clave1234');
@@ -47,8 +47,8 @@ describe('Login', () => {
   it('muestra el error del servicio y se queda en la página', async () => {
     auth.loginWithEmail.mockResolvedValue({ success: false, error: 'Correo o contraseña incorrectos.' });
     const user = montar();
-    await user.type(screen.getByPlaceholderText('Escribe tu correo…'), 'ana@brota.co');
-    await user.type(screen.getByPlaceholderText('Contraseña…'), 'Clave1234');
+    await user.type(screen.getByLabelText('Correo electrónico'), 'ana@brota.co');
+    await user.type(screen.getByLabelText('Contraseña'), 'Clave1234');
     await user.click(screen.getByRole('button', { name: 'Ingresar' }));
     expect(await screen.findByText('Correo o contraseña incorrectos.')).toBeInTheDocument();
     expect(screen.queryByText('Panel del estudiante')).not.toBeInTheDocument();
@@ -56,11 +56,11 @@ describe('Login', () => {
 
   it('el botón del ojo muestra la contraseña', async () => {
     const user = montar();
-    const campo = screen.getByPlaceholderText('Contraseña…');
+    const campo = screen.getByLabelText('Contraseña');
     expect(campo).toHaveAttribute('type', 'password');
-    const ojo = campo.parentElement.querySelector('button');
-    await user.click(ojo);
+    await user.click(screen.getByRole('button', { name: 'Mostrar contraseña' }));
     expect(campo).toHaveAttribute('type', 'text');
+    expect(screen.getByRole('button', { name: 'Ocultar contraseña' })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('el modo oscuro se puede alternar', async () => {

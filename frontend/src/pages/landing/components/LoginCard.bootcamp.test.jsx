@@ -23,8 +23,8 @@ describe('LoginCard — David / S3', () => {
     montar(props);
     const user = userEvent.setup();
     // Act
-    await user.type(screen.getByRole('textbox', { name: 'Escribe tu correo…' }), 'a@b.co');
-    await user.type(screen.getByLabelText('Contraseña…'), 'abc12345');
+    await user.type(screen.getByRole('textbox', { name: 'Correo electrónico' }), 'a@b.co');
+    await user.type(screen.getByLabelText('Contraseña'), 'abc12345');
     await user.click(screen.getByRole('button', { name: 'Ingresar' }));
     // Assert
     expect(props.onEmailChange).toHaveBeenCalled();

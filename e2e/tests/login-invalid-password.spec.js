@@ -13,8 +13,8 @@ test.skip(
 test('una contraseña incorrecta muestra un error y mantiene al usuario en login', async ({ page }) => {
   // Arrange
   await page.goto('/login');
-  await page.getByRole('textbox', { name: 'Escribe tu correo…' }).fill(EMAIL);
-  await page.getByRole('textbox', { name: 'Contraseña…' }).fill(`incorrecta-e2e-${Date.now()}`);
+  await page.getByLabel('Correo electrónico').fill(EMAIL);
+  await page.getByLabel('Contraseña', { exact: true }).fill(`incorrecta-e2e-${Date.now()}`);
 
   // Act
   await page.getByRole('button', { name: 'Ingresar' }).click();

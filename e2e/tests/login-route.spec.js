@@ -20,8 +20,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function enviarLogin(page) {
-  await page.getByPlaceholder('Escribe tu correo…').fill(EMAIL);
-  await page.getByPlaceholder('Contraseña…').fill(PASSWORD);
+  await page.getByLabel('Correo electrónico').fill(EMAIL);
+  await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Ingresar' }).click();
 }
 
