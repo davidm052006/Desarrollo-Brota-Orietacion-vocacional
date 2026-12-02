@@ -1,38 +1,58 @@
 // ============================================================
 // RAG · Programas
 // Los 3 pasos del RAG sobre la tabla `programas`:
-//   1. Pregunta -> vector (embeddings.js)
-//   2. RECUPERAR: los programas más parecidos (función SQL match_programas)
-//   3. GENERAR: Claude responde usando SOLO esos programas
+//   1. Pregunta -> vector con bge-m3 (embeddings.js)
+//      Pregunta -> filtros SQL con llama3.2:3b (filtrosSql.js)
+//   2. RECUPERAR: búsqueda HÍBRIDA en una sola consulta SQL
+//      (WHERE con los filtros + ORDER BY por similitud de embeddings)
+//   3. GENERAR: un modelo redacta la respuesta usando SOLO esos programas
+//      y cita de qué programa sale cada dato.
+//
+// Toda la configuración (modelos, top-k, umbral, filtros) está en config.js.
 // ============================================================
 const Anthropic = require('@anthropic-ai/sdk');
 const supabase = require('../config/supabase');
-const { generarEmbeddings, aVectorPg } = require('./embeddings');
+const config = require('./config');
+const { generarEmbeddings, aVectorPg, llamarOllama } = require('./embeddings');
+const { extraerFiltros, aParametrosSql } = require('./filtrosSql');
 
-const MODELO_LLM = 'claude-opus-5-5';
+const MODELO_OLLAMA = config.generador.ollama;
+const MODELO_CLAUDE = config.generador.claude;
 
 const INSTRUCCIONES = `Eres el orientador vocacional de Brota, una plataforma para estudiantes de colegio en Colombia.
 Respondes preguntas sobre programas académicos usando ÚNICAMENTE los programas que vienen dentro de <programas>.
 - Si ningún programa responde la pregunta, dilo con claridad y no inventes programas, costos, duraciones ni instituciones.
+- Describe cada programa solo con lo que dice su descripción: no agregues materias, habilidades ni detalles que no aparezcan ahí.
+- Recomienda solo los programas que de verdad sirven para la pregunta; ignora los demás.
+- Cada vez que uses un programa, cita su número entre corchetes, por ejemplo [1].
 - Menciona cada programa por su nombre y su institución.
-- Responde en español, con un tono cercano y en máximo 150 palabras.`;
+- Responde en español, con un tono cercano y en máximo ${config.generador.maxPalabras} palabras.`;
 
 /**
- * Paso 1 y 2: busca los programas más parecidos a la pregunta.
+ * Paso 2: búsqueda híbrida. Los filtros SQL y el vector de la pregunta
+ * van en la MISMA llamada a match_programas.
+ * @param {string} pregunta
+ * @param {{cantidad?: number, umbral?: number, filtros?: Object}} opciones
  * @returns {Promise<Array>} programas con su `similitud` (0 a 1)
  */
-async function buscarProgramas(pregunta, { cantidad = 5, umbral = 0.2 } = {}) {
+async function buscarProgramas(pregunta, opciones = {}) {
+  const {
+    cantidad = config.busqueda.cantidad,
+    umbral = config.busqueda.umbral,
+    filtros = {},
+  } = opciones;
   const [vector] = await generarEmbeddings([pregunta]);
-  const { data, error } = await supabase.rpc('match_programas', {
+  const { data, error } = await supabase.rpc(config.busqueda.funcion, {
     query_embedding: aVectorPg(vector),
     match_count: cantidad,
     umbral,
+    ...aParametrosSql(filtros),
   });
-  if (error) throw new Error(`match_programas falló: ${error.message}`);
+  if (error) throw new Error(`${config.busqueda.funcion} falló: ${error.message}`);
   return data;
 }
 
-/** Convierte los programas recuperados en el contexto que lee Claude. */
+/** Convierte los programas recuperados en el contexto que lee el modelo. */
 function armarContexto(programas) {
   if (programas.length === 0) return '<programas>\n(ninguno coincide)\n</programas>';
   const bloques = programas.map((p, i) => {
@@ -47,21 +67,35 @@ function armarContexto(programas) {
       p.descripcion && `Descripción: ${p.descripcion}`,
       p.requisitos && `Requisitos: ${p.requisitos}`,
     ].filter(Boolean);
-    return `<programa indice="${i + 1}">\n${campos.join('\n')}\n</programa>`;
+    return `<programa numero="${i + 1}">\n${campos.join('\n')}\n</programa>`;
   });
   return `<programas>\n${bloques.join('\n')}\n</programas>`;
 }
 
-/**
- * Paso 3: Claude genera la respuesta con los programas recuperados.
- * @returns {Promise<{respuesta: string, programas: Array}>}
- */
-async function preguntar(pregunta, opciones = {}) {
-  const programas = await buscarProgramas(pregunta, opciones);
+function mensajeUsuario(pregunta, programas) {
+  return `${armarContexto(programas)}\n\nPregunta del estudiante: ${pregunta}`;
+}
 
-  const cliente = new Anthropic(); // lee ANTHROPIC_API_KEY del .env
+/** Paso 3 con llama3.2:3b (Ollama, local). */
+async function redactarConOllama(pregunta, programas) {
+  const data = await llamarOllama('/api/chat', {
+    model: MODELO_OLLAMA,
+    stream: false,
+    // Temperatura baja: que se pegue a los datos y no invente
+    options: { temperature: config.generador.temperatura },
+    messages: [
+      { role: 'system', content: INSTRUCCIONES },
+      { role: 'user', content: mensajeUsuario(pregunta, programas) },
+    ],
+  });
+  return data.message.content.trim();
+}
+
+/** Paso 3 con Claude (necesita ANTHROPIC_API_KEY). */
+async function redactarConClaude(pregunta, programas) {
+  const cliente = new Anthropic();
   const mensaje = await cliente.beta.messages.create({
-    model: MODELO_LLM,
+    model: MODELO_CLAUDE,
     max_tokens: 16000,
     // Pregunta corta con datos ya recuperados: no necesita pensar mucho
     output_config: { effort: 'low' },
@@ -69,25 +103,44 @@ async function preguntar(pregunta, opciones = {}) {
     betas: ['server-side-fallback-2026-07-01'],
     fallbacks: 'default',
     system: INSTRUCCIONES,
-    messages: [
-      {
-        role: 'user',
-        content: `${armarContexto(programas)}\n\nPregunta del estudiante: ${pregunta}`,
-      },
-    ],
+    messages: [{ role: 'user', content: mensajeUsuario(pregunta, programas) }],
   });
 
-  if (mensaje.stop_reason === 'refusal') {
-    return { respuesta: 'No puedo responder esa pregunta.', programas };
-  }
+  if (mensaje.stop_reason === 'refusal') return 'No puedo responder esa pregunta.';
 
-  const respuesta = mensaje.content
+  return mensaje.content
     .filter((bloque) => bloque.type === 'text')
     .map((bloque) => bloque.text)
     .join('\n')
     .trim();
-
-  return { respuesta, programas };
 }
 
-module.exports = { buscarProgramas, armarContexto, preguntar, MODELO_LLM };
+/** Qué modelo redacta: Claude si hay clave, si no llama3.2:3b. */
+function modeloGenerador() {
+  return process.env.ANTHROPIC_API_KEY ? MODELO_CLAUDE : MODELO_OLLAMA;
+}
+
+/**
+ * RAG completo: extrae filtros SQL, recupera (híbrido) y redacta.
+ * @param {string} pregunta
+ * @param {{sinFiltros?: boolean}} opciones
+ * @returns {Promise<{respuesta: string, programas: Array, filtros: Object, modelo: string}>}
+ */
+async function preguntar(pregunta, opciones = {}) {
+  const filtros = opciones.sinFiltros ? {} : await extraerFiltros(pregunta);
+  const programas = await buscarProgramas(pregunta, { ...opciones, filtros });
+  const modelo = modeloGenerador();
+  const respuesta = modelo === MODELO_CLAUDE
+    ? await redactarConClaude(pregunta, programas)
+    : await redactarConOllama(pregunta, programas);
+  return { respuesta, programas, filtros, modelo };
+}
+
+module.exports = {
+  buscarProgramas,
+  armarContexto,
+  preguntar,
+  modeloGenerador,
+  MODELO_OLLAMA,
+  MODELO_CLAUDE,
+};

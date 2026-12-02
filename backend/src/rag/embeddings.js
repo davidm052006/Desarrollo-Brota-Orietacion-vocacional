@@ -1,33 +1,45 @@
 // ============================================================
 // RAG · Embeddings
-// Convierte texto en un vector de 384 números que representa su
+// Convierte texto en un vector de 1024 números que representa su
 // significado. Textos parecidos ("cuidar enfermos" y "Auxiliar de
 // Enfermería") quedan con vectores cercanos.
 //
-// El modelo corre LOCAL (sin API key y gratis). La primera vez se
-// descarga (~120 MB) a ~/.cache/brota-rag; después queda en caché.
-// La caché va fuera del proyecto porque onnxruntime en Windows no abre
-// el modelo desde rutas de OneDrive con espacios.
+// Usa el modelo bge-m3 servido por Ollama: corre LOCAL, gratis y sin
+// API key. Antes de usarlo:
+//   ollama pull bge-m3
 // ============================================================
-const os = require('os');
-const path = require('path');
+const config = require('./config');
 
-const MODELO = 'Xenova/paraphrase-multilingual-MiniLM-L12-v2';
-const DIMENSIONES = 384;
+const MODELO = config.embeddings.modelo;
+const DIMENSIONES = config.embeddings.dimensiones;
 
-let extractorPromesa = null;
+function urlOllama() {
+  return process.env.OLLAMA_URL || config.ollama.url;
+}
 
-/** Carga el modelo una sola vez y lo reutiliza. */
-function obtenerExtractor() {
-  if (!extractorPromesa) {
-    extractorPromesa = (async () => {
-      // La librería es ESM: se importa dinámicamente desde CommonJS
-      const { pipeline, env } = await import('@huggingface/transformers');
-      env.cacheDir = process.env.RAG_CACHE_DIR || path.join(os.homedir(), '.cache', 'brota-rag');
-      return pipeline('feature-extraction', MODELO, { dtype: 'q8' });
-    })();
+/**
+ * Llama a la API local de Ollama y explica el error en español si
+ * Ollama no está abierto o falta descargar el modelo.
+ */
+async function llamarOllama(ruta, cuerpo) {
+  let respuesta;
+  try {
+    respuesta = await fetch(`${urlOllama()}${ruta}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(cuerpo),
+    });
+  } catch {
+    throw new Error(`No se pudo conectar con Ollama en ${urlOllama()}. ¿Está abierto?`);
   }
-  return extractorPromesa;
+  if (!respuesta.ok) {
+    const detalle = await respuesta.text();
+    if (respuesta.status === 404) {
+      throw new Error(`Ollama no tiene el modelo "${cuerpo.model}". Descárgalo con: ollama pull ${cuerpo.model}`);
+    }
+    throw new Error(`Ollama respondió ${respuesta.status}: ${detalle}`);
+  }
+  return respuesta.json();
 }
 
 /**
@@ -37,9 +49,8 @@ function obtenerExtractor() {
  * @returns {Promise<number[][]>}
  */
 async function generarEmbeddings(textos) {
-  const extractor = await obtenerExtractor();
-  const salida = await extractor(textos, { pooling: 'mean', normalize: true });
-  return salida.tolist();
+  const { embeddings } = await llamarOllama('/api/embed', { model: MODELO, input: textos });
+  return embeddings;
 }
 
 /** Formato que entiende pgvector: '[0.1,0.2,...]' */
@@ -66,4 +77,4 @@ function textoPrograma(p) {
   return partes.filter(Boolean).join('. ');
 }
 
-module.exports = { MODELO, DIMENSIONES, generarEmbeddings, aVectorPg, textoPrograma };
+module.exports = { MODELO, DIMENSIONES, generarEmbeddings, aVectorPg, textoPrograma, llamarOllama };

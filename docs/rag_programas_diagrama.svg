@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 470" width="820" height="470" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>RAG híbrido de Brota sobre la tabla programas</title>
+  <defs>
+    <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b5b5b5"/>
+    </marker>
+    <style>
+      .caja { fill: #ffffff; stroke: #cfcfcf; stroke-width: 1.2; }
+      .sql { fill: #fff7e6; stroke: #d99a2b; stroke-width: 1.4; }
+      .final { fill: #e8f0fe; stroke: #3b6fd8; stroke-width: 1.6; }
+      .titulo-caja { font-size: 14px; font-weight: 600; fill: #1f1f1f; text-anchor: middle; }
+      .sub { font-size: 12px; fill: #5f5f5f; text-anchor: middle; }
+      .seccion { font-size: 12px; font-weight: 600; fill: #5f5f5f; letter-spacing: 0.3px; }
+      .nota { font-size: 12px; fill: #6b6b6b; }
+      .linea { stroke: #b5b5b5; stroke-width: 1.4; fill: none; marker-end: url(#flecha); }
+    </style>
+  </defs>
+
+  <rect width="820" height="470" fill="#ffffff"/>
+
+  <text x="40" y="30" font-size="17" font-weight="600" fill="#1f1f1f">El RAG busca en la tabla programas antes de que la IA responda</text>
+
+  <!-- 1. INDEXAR -->
+  <text x="40" y="58" class="seccion">1. INDEXAR (una vez, pnpm rag:indexar)</text>
+
+  <rect x="40" y="70" width="160" height="52" rx="7" class="caja"/>
+  <text x="120" y="92" class="titulo-caja">PostgreSQL</text>
+  <text x="120" y="110" class="sub">tabla programas</text>
+
+  <rect x="230" y="70" width="160" height="52" rx="7" class="caja"/>
+  <text x="310" y="92" class="titulo-caja">Texto por programa</text>
+  <text x="310" y="110" class="sub">nombre + descripción</text>
+
+  <rect x="420" y="70" width="160" height="52" rx="7" class="caja"/>
+  <text x="500" y="92" class="titulo-caja">bge-m3</text>
+  <text x="500" y="110" class="sub">texto a vector (1024)</text>
+
+  <rect x="610" y="70" width="170" height="52" rx="7" class="caja"/>
+  <text x="695" y="92" class="titulo-caja">Índice pgvector</text>
+  <text x="695" y="110" class="sub">12 vectores · HNSW</text>
+
+  <path d="M200,96 H226" class="linea"/>
+  <path d="M390,96 H416" class="linea"/>
+  <path d="M580,96 H606" class="linea"/>
+
+  <!-- 2 y 3 -->
+  <text x="40" y="198" class="seccion">2. RECUPERAR (embeddings + SQL) Y 3. GENERAR (cada pregunta, pnpm rag:preguntar)</text>
+
+  <rect x="40" y="245" width="160" height="52" rx="7" class="caja"/>
+  <text x="120" y="267" class="titulo-caja">Pregunta</text>
+  <text x="120" y="285" class="sub">del estudiante</text>
+
+  <!-- camino embeddings -->
+  <rect x="230" y="210" width="160" height="52" rx="7" class="caja"/>
+  <text x="310" y="232" class="titulo-caja">bge-m3</text>
+  <text x="310" y="250" class="sub">pregunta a vector</text>
+
+  <!-- camino SQL -->
+  <rect x="230" y="280" width="160" height="52" rx="7" class="sql"/>
+  <text x="310" y="302" class="titulo-caja">Filtros SQL</text>
+  <text x="310" y="320" class="sub">llama3.2 → JSON validado</text>
+
+  <rect x="420" y="245" width="160" height="52" rx="7" class="sql"/>
+  <text x="500" y="267" class="titulo-caja">Buscar top 3</text>
+  <text x="500" y="285" class="sub">WHERE + coseno</text>
+
+  <rect x="610" y="245" width="170" height="52" rx="7" class="caja"/>
+  <text x="695" y="267" class="titulo-caja">llama3.2:3b</text>
+  <text x="695" y="285" class="sub">redacta la respuesta</text>
+
+  <path d="M200,262 H214 V236 H226" class="linea"/>
+  <path d="M200,280 H214 V306 H226" class="linea"/>
+  <path d="M390,236 H404 V262 H416" class="linea"/>
+  <path d="M390,306 H404 V280 H416" class="linea"/>
+  <path d="M580,271 H606" class="linea"/>
+
+  <!-- El índice alimenta la búsqueda -->
+  <path d="M695,122 V160 H500 V241" class="linea"/>
+  <text x="510" y="153" class="nota">compara con el índice</text>
+
+  <text x="230" y="352" class="nota">ej.: modalidad = 'Virtual' AND ciudad = 'Medellín' AND costo &lt;= 0</text>
+
+  <!-- Respuesta -->
+  <path d="M695,297 V381" class="linea"/>
+  <rect x="610" y="385" width="170" height="52" rx="7" class="final"/>
+  <text x="695" y="407" class="titulo-caja">Respuesta</text>
+  <text x="695" y="425" class="sub">cita el programa [1] [2] [3]</text>
+  <text x="595" y="415" class="nota" text-anchor="end">solo con los programas hallados</text>
+
+  <!-- Configuración única -->
+  <text x="40" y="455" class="nota">Toda la configuración (modelos, top 3, umbral y filtros permitidos) vive en backend/src/rag/config.js</text>
+</svg>
