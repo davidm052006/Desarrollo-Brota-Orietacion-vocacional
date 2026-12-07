@@ -13,7 +13,8 @@
     "test:coverage": "jest --runInBand --coverage",
     "test:integracion": "jest --runInBand tests/integracion",
     "rag:indexar": "node scripts/rag_indexar_programas.js",
-    "rag:preguntar": "node scripts/rag_preguntar.js"
+    "rag:preguntar": "node scripts/rag_preguntar.js",
+    "rag:demo": "node scripts/rag_demo.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

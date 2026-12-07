@@ -28,7 +28,8 @@ jest.mock('@anthropic-ai/sdk', () => {
 
 const embeddingsReal = jest.requireActual('../../src/rag/embeddings');
 const {
-  buscarProgramas, armarContexto, preguntar, modeloGenerador, MODELO_OLLAMA, MODELO_CLAUDE,
+  buscarProgramas, armarContexto, mensajeUsuario, redactar, preguntar, modeloGenerador,
+  MODELO_OLLAMA, MODELO_CLAUDE,
 } = require('../../src/rag/ragProgramas');
 
 const ENFERMERIA = {
@@ -149,6 +150,17 @@ describe('buscarProgramas (recuperar)', () => {
     });
   });
 
+  test('si ya viene el vector, no vuelve a llamar a bge-m3 (lo usa rag:demo)', async () => {
+    mockRpc.mockResolvedValue({ data: [], error: null });
+
+    await buscarProgramas('algo', { vector: [0.9, 0.8] });
+
+    expect(mockGenerar).not.toHaveBeenCalled();
+    expect(mockRpc).toHaveBeenCalledWith('match_programas', expect.objectContaining({
+      query_embedding: '[0.9,0.8]',
+    }));
+  });
+
   test('propaga el error de la base de datos', async () => {
     mockRpc.mockResolvedValue({ data: null, error: { message: 'función no existe' } });
     await expect(buscarProgramas('x')).rejects.toThrow('match_programas falló: función no existe');
@@ -240,5 +252,19 @@ describe('preguntar (generar)', () => {
 
     const { respuesta } = await preguntar('algo');
     expect(respuesta).toBe('No puedo responder esa pregunta.');
+  });
+});
+
+describe('redactar (paso 3 por separado, lo usa rag:demo)', () => {
+  test('redacta sin volver a buscar ni extraer filtros', async () => {
+    mockOllama.mockResolvedValue({ message: { content: 'Te sirve [1].' } });
+
+    const resultado = await redactar('quiero cuidar enfermos', [ENFERMERIA]);
+
+    expect(resultado).toEqual({ respuesta: 'Te sirve [1].', modelo: MODELO_OLLAMA });
+    expect(mockRpc).not.toHaveBeenCalled();
+    expect(mockExtraer).not.toHaveBeenCalled();
+    expect(mockOllama.mock.calls[0][1].messages[1].content)
+      .toBe(mensajeUsuario('quiero cuidar enfermos', [ENFERMERIA]));
   });
 });

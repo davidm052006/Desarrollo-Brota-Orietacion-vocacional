@@ -2,6 +2,8 @@
 
 Actividad: *"Realizar para 1 tabla del proyecto 1 RAG"*.
 
+> Para estudiarlo y presentarlo: **[Guía de estudio y presentación](rag_guia_estudio.md)** (glosario, recorrido de una pregunta, guión de 5–7 min y preguntas frecuentes). Demo paso a paso: `pnpm rag:demo`.
+
 ![Diagrama del RAG de Brota sobre la tabla programas](rag_programas_diagrama.svg)
 
 ## Qué es
@@ -89,6 +91,11 @@ pnpm rag:indexar
 pnpm rag:preguntar "programas técnicos gratis en Medellín para trabajar en el campo"
 pnpm rag:preguntar "..." --solo-busqueda   # muestra filtros SQL y programas, sin redactar
 pnpm rag:preguntar "..." --sin-filtros     # solo embeddings, para comparar
+
+# 5. Demo explicada: se detiene en cada paso (Enter) y muestra vector,
+#    filtros, llamada SQL, con/sin filtros, prompt, respuesta y tiempos
+pnpm rag:demo
+pnpm rag:demo "algo de tecnología virtual" --sin-pausas
 ```
 
 En VS Code también se puede ejecutar con **F5** usando la configuración "RAG: preguntar" (archivo local `.vscode/launch.json`).
@@ -154,7 +161,7 @@ Lo siento, pero no hay un programa específico para Veterinaria en la lista prop
 
 ## Pruebas
 
-`backend/tests/rag/` (29 pruebas, sin red): simulan Ollama, Supabase y Claude.
+`backend/tests/rag/` (31 pruebas, sin red): simulan Ollama, Supabase y Claude.
 
 - `ragProgramas.test.js`: qué se envía en cada paso, que filtros y vector van en **la misma** llamada a `match_programas`, y qué modelo redacta.
 - `filtrosSql.test.js`: lista blanca, plurales, que *"tecnología"* no active el tipo *Tecnológico*, descarte de valores maliciosos y la parte `WHERE` que se muestra.

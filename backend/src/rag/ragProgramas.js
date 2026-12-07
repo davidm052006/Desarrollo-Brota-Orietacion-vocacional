@@ -32,7 +32,9 @@ Respondes preguntas sobre programas académicos usando ÚNICAMENTE los programas
  * Paso 2: búsqueda híbrida. Los filtros SQL y el vector de la pregunta
  * van en la MISMA llamada a match_programas.
  * @param {string} pregunta
- * @param {{cantidad?: number, umbral?: number, filtros?: Object}} opciones
+ * @param {{cantidad?: number, umbral?: number, filtros?: Object, vector?: number[]}} opciones
+ *   `vector`: el embedding de la pregunta si ya se calculó (rag:demo lo
+ *   reutiliza para comparar con y sin filtros sin llamar dos veces a bge-m3)
  * @returns {Promise<Array>} programas con su `similitud` (0 a 1)
  */
 async function buscarProgramas(pregunta, opciones = {}) {
@@ -41,7 +43,7 @@ async function buscarProgramas(pregunta, opciones = {}) {
     umbral = config.busqueda.umbral,
     filtros = {},
   } = opciones;
-  const [vector] = await generarEmbeddings([pregunta]);
+  const vector = opciones.vector ?? (await generarEmbeddings([pregunta]))[0];
   const { data, error } = await supabase.rpc(config.busqueda.funcion, {
     query_embedding: aVectorPg(vector),
     match_count: cantidad,
@@ -121,6 +123,18 @@ function modeloGenerador() {
 }
 
 /**
+ * Paso 3: redacta la respuesta con el modelo que corresponda.
+ * @returns {Promise<{respuesta: string, modelo: string}>}
+ */
+async function redactar(pregunta, programas) {
+  const modelo = modeloGenerador();
+  const respuesta = modelo === MODELO_CLAUDE
+    ? await redactarConClaude(pregunta, programas)
+    : await redactarConOllama(pregunta, programas);
+  return { respuesta, modelo };
+}
+
+/**
  * RAG completo: extrae filtros SQL, recupera (híbrido) y redacta.
  * @param {string} pregunta
  * @param {{sinFiltros?: boolean}} opciones
@@ -129,16 +143,16 @@ function modeloGenerador() {
 async function preguntar(pregunta, opciones = {}) {
   const filtros = opciones.sinFiltros ? {} : await extraerFiltros(pregunta);
   const programas = await buscarProgramas(pregunta, { ...opciones, filtros });
-  const modelo = modeloGenerador();
-  const respuesta = modelo === MODELO_CLAUDE
-    ? await redactarConClaude(pregunta, programas)
-    : await redactarConOllama(pregunta, programas);
+  const { respuesta, modelo } = await redactar(pregunta, programas);
   return { respuesta, programas, filtros, modelo };
 }
 
 module.exports = {
+  INSTRUCCIONES,
   buscarProgramas,
   armarContexto,
+  mensajeUsuario,
+  redactar,
   preguntar,
   modeloGenerador,
   MODELO_OLLAMA,
