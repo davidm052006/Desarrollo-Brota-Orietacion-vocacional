@@ -1,5 +1,6 @@
 const supabase = require('../../config/supabase');
 const asyncHandler = require('../../utils/asyncHandler');
+const { indexarPrograma } = require('../../rag/indexadorProgramas');
 
 // GET /api/institucion/programas — solo los programas de la institución
 // vinculada a la cuenta logueada (req.institucionId, de verificarInstitucion).
@@ -47,6 +48,18 @@ const actualizarMiPrograma = asyncHandler('institucion/programasController.actua
     .eq('id', id);
 
   if (updateError) throw updateError;
+
+  try {
+    await indexarPrograma(id);
+  } catch (error) {
+    console.error(`[RAG] No se pudo actualizar el índice del programa ${id}:`, error);
+    return res.status(503).json({
+      success: false,
+      message: 'El programa se guardó, pero su índice de búsqueda quedó pendiente de actualizarse.',
+      indexacionPendiente: true,
+    });
+  }
+
   return res.json({ success: true, message: 'Programa actualizado' });
 });
 

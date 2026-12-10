@@ -1,6 +1,7 @@
 'use strict';
 
 const supabase = require('../config/supabase');
+const { indexarTodosProgramas } = require('../rag/indexadorProgramas');
 
 const METADATA_URL = 'https://datos.gov.co/api/views/upr9-nkiz.json';
 const API_URL      = 'https://datos.gov.co/resource/upr9-nkiz.json';
@@ -317,6 +318,11 @@ const ejecutarSincronizacion = async (req, res) => {
 
     const seg = ((Date.now() - t0) / 1000).toFixed(1);
     console.log(`[Sinc] OK en ${seg}s — ${programas.length} programas, ${instArr.length} instituciones`);
+    setImmediate(() => {
+      indexarTodosProgramas().catch((error) => {
+        console.error('[RAG] Falló el reindexado posterior a la sincronización MEN:', error);
+      });
+    });
     return res.json({
       success: true,
       programasImportados:     programas.length,
