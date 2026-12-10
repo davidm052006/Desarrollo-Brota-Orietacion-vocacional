@@ -230,6 +230,10 @@ En las tablas, cada fila lista los códigos que puede devolver esa ruta: los de 
 |---|---|---|---|---|
 | GET | `/api/programas/stats` | público | — | 200 · 500 |
 | GET | `/api/programas` | público | query: `area`, `search`, `page`, `limit` | 200 · 500 |
+| GET | `/api/programas/carreras` | público | query: `area`, `search`, `page`, `limit` (máx. 100). Una fila por carrera: `clave`, `nombre`, `total_instituciones`, `total_ciudades`, `modalidades` | 200 · 500 |
+| GET | `/api/programas/carreras/:clave/opciones` | público | query: `ciudad`, `modalidad`. Instituciones que ofrecen la carrera, con la misma forma que `/api/programas` | 200 · 400 · 500 |
+
+Las dos rutas de carreras agrupan por nombre normalizado (sin tildes, mayúsculas ni espacios de más) con las funciones SQL `listar_carreras` y `opciones_carrera` (migración `20261202000000_carreras_agrupadas.sql`). La búsqueda de carreras sí ignora tildes: "ingenieria" encuentra "Ingeniería".
 
 ### `/api/rutas`
 

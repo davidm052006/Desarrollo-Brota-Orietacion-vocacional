@@ -14,8 +14,8 @@ test.skip(
 test('inicia sesión con credenciales válidas y abre el dashboard', async ({ page }) => {
   // Arrange
   await page.goto('/login');
-  await page.getByRole('textbox', { name: 'Escribe tu correo…' }).fill(EMAIL);
-  await page.getByRole('textbox', { name: 'Contraseña…' }).fill(PASSWORD);
+  await page.getByLabel('Correo electrónico').fill(EMAIL);
+  await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
 
   // Act
   await page.getByRole('button', { name: 'Ingresar' }).click();

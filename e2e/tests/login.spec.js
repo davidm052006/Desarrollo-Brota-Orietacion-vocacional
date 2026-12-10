@@ -13,8 +13,8 @@ test('inicio de sesión exitoso muestra el dashboard', async ({ page }) => {
   await page.goto('/login');
 
   // Act
-  await page.getByPlaceholder('Escribe tu correo…').fill(EMAIL);
-  await page.getByPlaceholder('Contraseña…').fill(PASSWORD);
+  await page.getByLabel('Correo electrónico').fill(EMAIL);
+  await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Ingresar' }).click();
 
   // Assert

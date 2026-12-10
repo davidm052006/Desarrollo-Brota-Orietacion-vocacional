@@ -18,8 +18,10 @@
 //   3. Filtra las top-3 categorías del usuario
 //   4. Consulta solo los programas de esas categorías (máx 50 c/u)
 //   5. Calcula compatibilidad = % absoluto de puntos + bonificaciones
-//   6. Aplica cap de variedad (4-3-2 por categoría)
-//   7. Inserta top 8 en la tabla `recomendaciones`
+//   6. Quita carreras repetidas: la misma carrera en otra institución
+//      no cuenta como otra recomendación (observación 2, eval. 25 nov)
+//   7. Aplica cap de variedad (4-3-1 por categoría)
+//   8. Inserta top 8 en la tabla `recomendaciones`
 //
 // COMPATIBILIDAD (almacenada como 0.0–1.0):
 //   base    = puntos_categoría / puntos_totales
@@ -28,6 +30,8 @@
 //   +0.015  pequeño bonus por datos completos del programa
 //   La UI lo multiplica ×100 para mostrarlo como porcentaje.
 // ============================================================
+
+const { normalizarNombreCarrera } = require('./nombreCarrera');
 
 const LIMITE_POR_CATEGORIA = 50;
 const MAX_RECOMENDACIONES  = 8;
@@ -105,6 +109,20 @@ function generarRazones(programa, perfilVocacional) {
   return razones;
 }
 
+// ── Una carrera = una recomendación ──────────────────────────────────────────
+// Recibe candidatos ya ordenados y deja el primero de cada carrera (el de
+// mayor compatibilidad). `vistas` guarda las claves ya usadas. Un programa
+// sin nombre se deja pasar: no hay cómo saber si está repetido.
+function quitarCarrerasRepetidas(candidatos, vistas = new Set()) {
+  return candidatos.filter(({ programa }) => {
+    const clave = normalizarNombreCarrera(programa.nombre);
+    if (!clave) return true;
+    if (vistas.has(clave)) return false;
+    vistas.add(clave);
+    return true;
+  });
+}
+
 // ── Función principal ─────────────────────────────────────────────────────────
 const generarRecomendaciones = async (resultadoId, perfilVocacional, supabase) => {
   try {
@@ -160,20 +178,25 @@ const generarRecomendaciones = async (resultadoId, perfilVocacional, supabase) =
       })
     );
 
-    // Calcular compatibilidad y aplicar cap de variedad
+    // Calcular compatibilidad, quitar carreras repetidas y aplicar cap de variedad.
+    // `vistas` se comparte entre categorías: si una carrera ya salió en la
+    // principal, no vuelve a salir en la secundaria.
     const candidatos = [];
+    const vistas = new Set();
 
     resultadosPorCategoria.forEach((programas, idx) => {
       const cap = CAP_POR_RANGO[idx] ?? 1;
 
-      const conScore = programas
-        .map(p => ({
-          programa:       p,
-          compatibilidad: calcularCompatibilidad(p, perfilNormalizado),
-          razones:        generarRazones(p, perfilNormalizado),
-        }))
-        .sort((a, b) => b.compatibilidad - a.compatibilidad)
-        .slice(0, cap);
+      const conScore = quitarCarrerasRepetidas(
+        programas
+          .map(p => ({
+            programa:       p,
+            compatibilidad: calcularCompatibilidad(p, perfilNormalizado),
+            razones:        generarRazones(p, perfilNormalizado),
+          }))
+          .sort((a, b) => b.compatibilidad - a.compatibilidad),
+        vistas,
+      ).slice(0, cap);
 
       candidatos.push(...conScore);
     });
@@ -208,4 +231,10 @@ const generarRecomendaciones = async (resultadoId, perfilVocacional, supabase) =
   }
 };
 
-module.exports = { generarRecomendaciones, CATEGORIA_ALIAS, normalizarScore, pctAbsoluto };
+module.exports = {
+  generarRecomendaciones,
+  CATEGORIA_ALIAS,
+  normalizarScore,
+  pctAbsoluto,
+  quitarCarrerasRepetidas,
+};

@@ -230,3 +230,31 @@ html.dark textarea::placeholder {
     width: auto !important;
   }
 }
+
+/* ── Campos del login (LoginCard.jsx) ───────────────────────── */
+.campo-auth {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px 0 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  transition: border-color .15s, box-shadow .15s, background .15s;
+}
+.campo-auth:hover { border-color: color-mix(in srgb, var(--primary) 45%, var(--line)); }
+.campo-auth:focus-within {
+  background: var(--surface);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-glow);
+}
+.campo-auth:focus-within > span:first-child { color: var(--primary) !important; }
+.campo-auth--error,
+.campo-auth--error:hover { border-color: #d93636; }
+.campo-auth--error:focus-within { border-color: #d93636; box-shadow: 0 0 0 3px rgba(217,54,54,.18); }
+.campo-auth button:focus-visible,
+.boton-auth:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.boton-auth:not(:disabled):hover { filter: brightness(1.05); }

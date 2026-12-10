@@ -14,7 +14,7 @@ const INPUT = 'w-full px-4 py-3 text-sm rounded-xl border border-gray-200 dark:b
 
 export default function Contacto() {
   const [searchParams] = useSearchParams();
-  // Llegar con ?asunto=institucion (botón "¿Sos una institución?" del login)
+  // Llegar con ?asunto=institucion (botón "¿Eres una institución?" del login)
   // solo pre-selecciona el asunto — la cuenta institución NO se crea acá, la
   // crea un admin desde el panel después de revisar la solicitud (ver
   // CLAUDE.md sección "Rol institucion": self-signup público está

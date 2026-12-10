@@ -6,6 +6,11 @@ import {
 import { Radar } from 'react-chartjs-2';
 import { obtenerRecomendaciones, marcarRecomendacionVista } from '../../../../services/perfilService';
 import { getAreaChartColor, getCssVar } from '../../../../utils/areaColors';
+import { getCategoriaInfo } from '../../../../utils/vocacionalCategorias';
+import { agruparPorAfinidad } from '../agruparPorAfinidad';
+import { quitarCarrerasRepetidas } from '../../../../utils/nombreCarrera';
+import ModalOpcionesCarrera from '../../profesiones/ModalOpcionesCarrera';
+import ModalDetalle from '../../profesiones/ModalDetalle';
 import { exportarElementoAPDF } from '../../../../utils/exportarPDF';
 
 ChartJS.register(RadialLinearScale, PointElement, LineElement, Filler, Tooltip, Legend);
@@ -122,6 +127,53 @@ function ProgramaCard({ rec, onVer }) {
   );
 }
 
+// Una sección por afinidad (sugerencia 3 de la evaluación del 25 nov); el
+// agrupado está en ../agruparPorAfinidad.js.
+const RANGO_AFINIDAD = ['Tu afinidad principal', 'Tu segunda afinidad', 'Tu tercera afinidad'];
+
+function AfinidadSeccion({ grupo, onVer }) {
+  const info = getCategoriaInfo(grupo.clave, grupo.rango);
+  const color = getAreaChartColor(grupo.clave);
+  const tituloId = `afinidad-${grupo.clave}`;
+
+  return (
+    <section aria-labelledby={tituloId} style={{ borderTop: grupo.rango > 0 ? '1px solid var(--line)' : 'none', paddingTop: grupo.rango > 0 ? 20 : 0 }}>
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, marginBottom: 12 }}>
+        <div style={{
+          width: 40, height: 40, borderRadius: 12, flexShrink: 0, background: color.fill,
+          display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20,
+        }}>
+          {info.icono ? <img src={info.icono} alt="" style={{ width: 22, height: 22 }} /> : grupo.emoji}
+        </div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink-soft)', textTransform: 'uppercase', letterSpacing: 1 }}>
+            {RANGO_AFINIDAD[grupo.rango]}
+          </div>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+            <h3 id={tituloId} className="font-display" style={{ fontSize: 16, fontWeight: 800, margin: 0, color: color.line }}>
+              {grupo.categoria}
+            </h3>
+            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink-soft)' }}>{grupo.porcentaje}%</span>
+          </div>
+          {info.descripcion && (
+            <p style={{ fontSize: 12, color: 'var(--ink-soft)', lineHeight: 1.45, margin: '4px 0 0' }}>{info.descripcion}</p>
+          )}
+        </div>
+      </div>
+
+      {grupo.programas.length > 0 ? (
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          {grupo.programas.map(rec => <ProgramaCard key={rec.id} rec={rec} onVer={onVer} />)}
+        </div>
+      ) : (
+        <p style={{ fontSize: 12.5, color: 'var(--ink-soft)', margin: 0 }}>
+          Todavía no tenemos programas de esta área para recomendarte. Puedes buscarlos en Profesiones.
+        </p>
+      )}
+    </section>
+  );
+}
+
 // El backend guarda `razones` como un string JSON (array de textos cortos,
 // las razones que armó el algoritmo de recomendación) — nunca se parseaba
 // del lado del frontend, así que nunca se mostraba en ningún lado pese a
@@ -151,7 +203,7 @@ const chipStyle = {
 // obtenerRecomendaciones (ver perfilController.obtenerRecomendaciones en el
 // backend), ampliado para incluir requisitos/costo del programa y
 // tipo/dirección/contacto de la institución.
-function ProgramaDetalleModal({ rec, onClose }) {
+function ProgramaDetalleModal({ rec, onClose, onVerInstituciones }) {
   const areaInfo = AREA_INFO[rec.area] ?? null;
   const razones = parseRazones(rec.razones);
   const pct = rec.compatibilidad;
@@ -202,7 +254,21 @@ function ProgramaDetalleModal({ rec, onClose }) {
           🎓 <span>Esta opción se relaciona con tus intereses. Explora el programa para ver si también encaja con tus metas.</span>
         </div>
 
-        <div style={{ fontSize: 14, fontWeight: 700, marginTop: 14 }}>{rec.institucion}</div>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 14 }}>
+          <div style={{ fontSize: 14, fontWeight: 700 }}>{rec.institucion}</div>
+          {onVerInstituciones && (
+            <button
+              onClick={() => onVerInstituciones(rec)}
+              style={{
+                fontSize: 12, fontWeight: 700, padding: '7px 12px', borderRadius: 10,
+                border: '1px solid var(--line)', background: 'var(--surface)',
+                color: 'var(--primary)', cursor: 'pointer', flexShrink: 0,
+              }}
+            >
+              Ver otras instituciones
+            </button>
+          )}
+        </div>
         {rec.institucionTipo && (
           <div style={{ fontSize: 12, color: 'var(--ink-soft)' }}>{rec.institucionTipo}</div>
         )}
@@ -290,6 +356,10 @@ export default function TestResult({
   const [error, setError]                     = useState(null);
   const [exportando, setExportando]           = useState(false);
   const [programaAbierto, setProgramaAbierto] = useState(null);
+  // Observación 2 (25 nov): desde una recomendación se ven todas las
+  // instituciones que ofrecen esa carrera, y el detalle de cada una.
+  const [carreraAbierta, setCarreraAbierta]   = useState(null);
+  const [opcionDetalle, setOpcionDetalle]     = useState(null);
   const exportRef = useRef(null);
 
   useEffect(() => {
@@ -303,7 +373,7 @@ export default function TestResult({
       const res = await obtenerRecomendaciones(resultadoId);
       if (!cancelado) {
         if (!res.success) setError(res.error);
-        else setRecomendaciones(res.data ?? []);
+        else setRecomendaciones(quitarCarrerasRepetidas(res.data ?? []));
         setCargando(false);
       }
     })();
@@ -319,6 +389,8 @@ export default function TestResult({
     }
     onVerPrograma(rec);
   };
+
+  const porAfinidad = agruparPorAfinidad(recomendaciones, scores, RANGO_AFINIDAD.length);
 
   const perfil = perfilPrincipal ?? { emoji: '🎯', titulo: 'Tu perfil', descripcion: '', clave: null };
   const colorPerfil = getAreaChartColor(perfil.clave);
@@ -447,7 +519,9 @@ export default function TestResult({
       }}>
         <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 6 }}>🎓 Programas recomendados para ti</div>
         <p style={{ fontSize: 12, color: 'var(--ink-soft)', lineHeight: 1.5, margin: '0 0 16px' }}>
-          Se priorizan programas relacionados con tus áreas de interés. La afinidad es una guía para explorar opciones, no una decisión por ti.
+          {porAfinidad
+            ? 'Organizados por cada una de tus afinidades, de la más fuerte a la menos. La afinidad es una guía para explorar opciones, no una decisión por ti.'
+            : 'Se priorizan programas relacionados con tus áreas de interés. La afinidad es una guía para explorar opciones, no una decisión por ti.'}
         </p>
 
         {cargando && (
@@ -472,7 +546,7 @@ export default function TestResult({
             <button onClick={() => {
               setError(null); setCargando(true);
               obtenerRecomendaciones(resultadoId).then(res => {
-                if (res.success) setRecomendaciones(res.data);
+                if (res.success) setRecomendaciones(quitarCarrerasRepetidas(res.data ?? []));
                 else setError(res.error);
                 setCargando(false);
               });
@@ -490,13 +564,29 @@ export default function TestResult({
           </div>
         )}
 
-        {!cargando && !error && recomendaciones.length > 0 && (
+        {!cargando && !error && recomendaciones.length > 0 && (porAfinidad ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            {porAfinidad.grupos.map(grupo => (
+              <AfinidadSeccion key={grupo.clave} grupo={grupo} onVer={handleVerPrograma} />
+            ))}
+            {porAfinidad.otras.length > 0 && (
+              <section aria-labelledby="afinidad-otras" style={{ borderTop: '1px solid var(--line)', paddingTop: 20 }}>
+                <h3 id="afinidad-otras" className="font-display" style={{ fontSize: 15, fontWeight: 800, margin: '0 0 12px' }}>
+                  Otras opciones para ti
+                </h3>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                  {porAfinidad.otras.map(rec => <ProgramaCard key={rec.id} rec={rec} onVer={handleVerPrograma} />)}
+                </div>
+              </section>
+            )}
+          </div>
+        ) : (
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             {recomendaciones.map(rec => (
               <ProgramaCard key={rec.id} rec={rec} onVer={handleVerPrograma} />
             ))}
           </div>
-        )}
+        ))}
       </div>
 
       {/* Acciones */}
@@ -518,7 +608,26 @@ export default function TestResult({
       </div>
 
       {programaAbierto && (
-        <ProgramaDetalleModal rec={programaAbierto} onClose={() => setProgramaAbierto(null)} />
+        <ProgramaDetalleModal
+          rec={programaAbierto}
+          onClose={() => setProgramaAbierto(null)}
+          onVerInstituciones={(rec) => {
+            setProgramaAbierto(null);
+            setCarreraAbierta({ nombre: rec.nombre, area_academica: rec.area });
+          }}
+        />
+      )}
+
+      {carreraAbierta && (
+        <ModalOpcionesCarrera
+          carrera={carreraAbierta}
+          onCerrar={() => setCarreraAbierta(null)}
+          onVerDetalle={setOpcionDetalle}
+        />
+      )}
+
+      {opcionDetalle && (
+        <ModalDetalle programa={opcionDetalle} onCerrar={() => setOpcionDetalle(null)} />
       )}
 
     </div>

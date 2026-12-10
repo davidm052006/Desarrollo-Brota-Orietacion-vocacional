@@ -66,8 +66,8 @@ async function crearUsuario(request) {
 test('registro por API y login real desde el navegador', async ({ request, page }) => {
   const user = await crearUsuario(request);
   await page.goto('/login');
-  await page.getByRole('textbox', { name: 'Escribe tu correo…' }).fill(user.email);
-  await page.getByRole('textbox', { name: 'Contraseña…' }).fill(password);
+  await page.getByLabel('Correo electrónico').fill(user.email);
+  await page.getByLabel('Contraseña', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Ingresar' }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
   await expect(page.getByRole('link', { name: 'Test vocacional' })).toBeVisible();

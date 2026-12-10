@@ -50,4 +50,47 @@ function contarActivos(area) {
     : query.not('area_academica', 'is', null);
 }
 
-module.exports = { listarActivos, contarActivos };
+/**
+ * Carreras agrupadas por nombre normalizado: una fila por carrera con
+ * cuántas instituciones la ofrecen. Usa la función SQL `listar_carreras`
+ * (PostgREST no hace GROUP BY). Cada fila trae `total_carreras`, el total
+ * sin paginar, que se devuelve como `count`.
+ * @returns {Promise<{data, error, count}>}
+ */
+async function listarCarreras({ area, search = '', offset = 0, limit = 24 } = {}) {
+  const { data, error } = await supabase.rpc('listar_carreras', {
+    p_area: area && area !== 'todos' ? area : null,
+    p_busqueda: search.trim() || null,
+    p_offset: offset,
+    p_limite: limit,
+  });
+
+  if (error) return { data: null, error, count: 0 };
+
+  const filas = data ?? [];
+  const count = filas.length > 0 ? Number(filas[0].total_carreras) : 0;
+  const carreras = filas.map(({ total_carreras, ...carrera }) => ({
+    ...carrera,
+    total_instituciones: Number(carrera.total_instituciones),
+    total_programas: Number(carrera.total_programas),
+    total_ciudades: Number(carrera.total_ciudades),
+  }));
+
+  return { data: carreras, error: null, count };
+}
+
+/**
+ * Las instituciones que ofrecen una carrera (función SQL `opciones_carrera`),
+ * con filtros opcionales por ciudad y modalidad. Cada fila tiene la misma
+ * forma que las de `listarActivos`.
+ * @returns {Promise<{data, error}>}
+ */
+function opcionesCarrera(clave, { ciudad, modalidad } = {}) {
+  return supabase.rpc('opciones_carrera', {
+    p_clave: clave,
+    p_ciudad: ciudad?.trim() || null,
+    p_modalidad: modalidad?.trim() || null,
+  });
+}
+
+module.exports = { listarActivos, contarActivos, listarCarreras, opcionesCarrera };

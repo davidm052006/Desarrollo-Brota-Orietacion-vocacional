@@ -10,8 +10,8 @@ test('el login vacío muestra las validaciones de correo y contraseña', async (
   });
   await page.reload();
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByRole('textbox', { name: 'Escribe tu correo…' })).toBeVisible();
-  await expect(page.getByRole('textbox', { name: 'Contraseña…' })).toBeVisible();
+  await expect(page.getByLabel('Correo electrónico')).toBeVisible();
+  await expect(page.getByLabel('Contraseña', { exact: true })).toBeVisible();
 
   // Act
   await page.getByRole('button', { name: 'Ingresar' }).click();
