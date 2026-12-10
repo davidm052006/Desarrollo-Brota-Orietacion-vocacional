@@ -64,7 +64,15 @@ Para cambiar de modelo, el top-k o el umbral, solo se toca este archivo.
 - **llama3.2:3b** (2 GB) corre en un PC normal. Temperatura 0 para extraer filtros y 0.2 para redactar.
 - **Claude opcional**: con `ANTHROPIC_API_KEY` en `backend/.env`, redacta Claude en vez de llama3.2:3b (mejor calidad, de pago).
 - **Seguridad**: RLS con la política `solo_service_role` y funciones ejecutables solo por `service_role`.
-- **Indexación incremental**: solo se recalculan los programas cuyo texto cambió.
+- **Indexación incremental**: cada embedding guarda el SHA-256 del texto indexado en `hash_contenido`; solo se recalculan los programas cuyo texto o modelo cambió.
+
+### Actualización del índice
+
+La lógica compartida está en `backend/src/rag/indexadorProgramas.js`. La CLI `pnpm rag:indexar` la usa para indexar todos los programas activos y omitir los que ya tienen el mismo hash y modelo. `pnpm rag:indexar -- --todo` fuerza el recálculo completo.
+
+Cuando una institución edita o desactiva uno de sus programas, el endpoint `PATCH /api/institucion/programas/:id` espera a que se actualice o elimine su embedding antes de responder. Si falla la indexación, el programa ya guardado no se revierte: la API informa que la indexación quedó pendiente.
+
+Después de una sincronización MEN exitosa, el backend programa el reindexado completo en segundo plano, sin hacer esperar a la respuesta HTTP. Si el backend se detiene durante ese trabajo o el indexador registra un error, se puede recuperar ejecutando `pnpm rag:indexar` con Supabase local y Ollama configurados.
 
 ## Cómo correrlo (local)
 

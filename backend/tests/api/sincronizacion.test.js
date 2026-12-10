@@ -18,6 +18,12 @@ const db = {
   escrituras: [],          // [{ tabla, op, datos }]
 };
 
+const mockIndexarTodosProgramas = jest.fn();
+
+jest.mock('../../src/rag/indexadorProgramas', () => ({
+  indexarTodosProgramas: (...args) => mockIndexarTodosProgramas(...args),
+}));
+
 jest.mock('../../src/config/supabase', () => {
   const builder = (tabla) => {
     const q = { op: 'select', datos: null };
@@ -101,6 +107,7 @@ const REGISTROS_MEN = [
 const escriturasEn = (tabla, op) => db.escrituras.filter((e) => e.tabla === tabla && e.op === op);
 
 beforeEach(() => {
+  mockIndexarTodosProgramas.mockReset().mockResolvedValue({});
   db.rol = 'admin';
   db.ultima = null;
   db.viejas = { instituciones: [{ id: 'inst-viejo' }], programas: [{ id: 'prog-viejo' }] };
@@ -111,7 +118,9 @@ beforeEach(() => {
   jest.spyOn(console, 'error').mockImplementation(() => {});
 });
 
-afterEach(() => {
+afterEach(async () => {
+  await new Promise((resolve) => setImmediate(resolve));
+  await Promise.resolve();
   jest.restoreAllMocks();
   delete global.fetch;
 });
@@ -276,6 +285,42 @@ describe('API · sincronización MEN con dobles de prueba', () => {
     expect(res.status).not.toHaveBeenCalled();
     expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ success: true, duracionSegundos: 3.5 }));
     expect(reloj).toHaveBeenCalledTimes(2);
+  });
+
+  it('programa el reindexado RAG en segundo plano después de una sync exitosa', async () => {
+    let resolverIndexado;
+    mockIndexarTodosProgramas.mockReturnValue(new Promise((resolve) => {
+      resolverIndexado = resolve;
+    }));
+    global.fetch
+      .mockResolvedValueOnce(respuesta(200, {}))
+      .mockResolvedValueOnce(respuesta(200, REGISTROS_MEN));
+
+    const res = await request(app).post('/api/admin/sincronizacion/ejecutar').set('Authorization', TOKEN);
+
+    expect(res.status).toBe(200);
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(mockIndexarTodosProgramas).toHaveBeenCalledTimes(1);
+    resolverIndexado({});
+  });
+
+  it('registra el error si falla el reindexado RAG en segundo plano', async () => {
+    const error = new Error('Ollama no disponible');
+    mockIndexarTodosProgramas.mockRejectedValue(error);
+    const errorLog = jest.spyOn(console, 'error');
+    global.fetch
+      .mockResolvedValueOnce(respuesta(200, {}))
+      .mockResolvedValueOnce(respuesta(200, REGISTROS_MEN));
+
+    const res = await request(app).post('/api/admin/sincronizacion/ejecutar').set('Authorization', TOKEN);
+
+    expect(res.status).toBe(200);
+    await new Promise((resolve) => setImmediate(resolve));
+    await Promise.resolve();
+    expect(errorLog).toHaveBeenCalledWith(
+      '[RAG] Falló el reindexado posterior a la sincronización MEN:',
+      error,
+    );
   });
 
   // SINC-08 · Mock (comportamiento): la dependencia NO debe llamarse.
