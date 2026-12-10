@@ -22,7 +22,7 @@ export default function Historias({ data, cargando, onCompartir, onLeer, onModer
           background: 'var(--primary)', color: 'var(--primary-ink)',
           fontWeight: 700, fontSize: 13.5, padding: '10px 18px',
           borderRadius: 10, border: 'none', cursor: 'pointer',
-          whiteSpace: 'nowrap', fontFamily: 'inherit', boxShadow: '0 4px 14px var(--primary-glow)',
+          whiteSpace: 'nowrap', fontFamily: 'inherit', boxShadow: 'none',
         }}>+ Compartir tu historia</button>
       </div>
 
@@ -45,7 +45,7 @@ export default function Historias({ data, cargando, onCompartir, onLeer, onModer
                     width: 42, height: 42, borderRadius: '50%',
                     background: avatarColor(h.ini), color: '#fff',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontWeight: 800, fontSize: 16, flexShrink: 0,
+                    fontWeight: 700, fontSize: 16, flexShrink: 0,
                   }}>{h.ini}</span>
                 )}
                 <div style={{ minWidth: 0 }}>
@@ -55,7 +55,7 @@ export default function Historias({ data, cargando, onCompartir, onLeer, onModer
                   </div>
                 </div>
               </div>
-              <div className="font-display" style={{ fontWeight: 800, fontSize: 16, marginTop: 13, lineHeight: 1.25, letterSpacing: '-.2px' }}>
+              <div className="font-display" style={{ fontWeight: 700, fontSize: 16, marginTop: 13, lineHeight: 1.25, letterSpacing: '-.2px' }}>
                 {h.title}
               </div>
               <div style={{ fontSize: 13, color: 'var(--ink-soft)', marginTop: 7, lineHeight: 1.5 }}>

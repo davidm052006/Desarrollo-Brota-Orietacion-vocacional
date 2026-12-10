@@ -55,7 +55,7 @@ export default function Broti({ user, isDemoMode = false }) {
   return (
     <DashboardLayout profile={profileFull} isDemoMode={isDemoMode}>
       <div style={{ maxWidth: 640, margin: '0 auto', padding: '28px 28px 60px' }}>
-        <h1 className="font-display" style={{ fontSize: 24, fontWeight: 800, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
+        <h1 className="font-display" style={{ fontSize: 24, fontWeight: 700, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
           Personaliza a Broti
           <img src="/logos/logo-feliz.svg" alt="" style={{ width: 26, height: 26 }} />
         </h1>
@@ -64,7 +64,7 @@ export default function Broti({ user, isDemoMode = false }) {
         </p>
 
         {cargando ? (
-          <p style={{ color: 'var(--ink-soft)', fontSize: 14 }} className="animate-pulse">Cargando…</p>
+          <p style={{ color: 'var(--ink-soft)', fontSize: 14 }}>Cargando…</p>
         ) : (
           <>
             <div style={{ display: 'flex', gap: 8, marginBottom: 22 }}>

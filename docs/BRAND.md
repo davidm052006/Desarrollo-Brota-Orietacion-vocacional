@@ -49,17 +49,19 @@ Que ningún estudiante colombiano tome una decisión vocacional sin orientación
 
 | Token | Claro | Oscuro | Uso |
 |---|---|---|---|
-| `--bg` | `#F4F3EC` (crema/off-white) | `#0C1310` | Fondo general de toda la app — **no** es blanco puro |
-| `--surface` | `#FFFFFF` | `#151F19` | Cards, modales, navbar |
-| `--surface-2` | `#EFEEE5` | `#1C2A22` | Fondos secundarios dentro de una surface |
+| `--bg` | `#F7F6F1` (crema suave) | `#101612` | Fondo general de toda la app — **no** es blanco puro |
+| `--surface` | `#FFFFFF` | `#1A211C` | Cards, modales, navbar |
+| `--surface-2` | `#F1F0EA` | `#232C25` | Fondos secundarios dentro de una surface |
 | `--ink` | `#15241B` | `#EAF3EC` | Texto principal |
-| `--ink-soft` | `#67756B` | `#94A69B` | Texto secundario/labels |
-| `--line` | `#E6E4DA` | `#27362D` | Bordes y separadores |
-| `--primary` | `#21BD68` | `#34D27D` | Verde principal — CTAs, íconos activos, acentos |
-| `--primary-deep` | `#0E7D43` | `#1FA862` | Hover / variante oscura del primario |
+| `--ink-soft` | `#56665C` | `#94A69B` | Texto secundario/labels |
+| `--line` | `#E3E6DE` | `#303B33` | Bordes y separadores |
+| `--primary` | `#0E7D43` | `#34D27D` | Verde para CTAs con contraste legible |
+| `--primary-deep` | `#086338` | `#72E3A2` | Verde para texto secundario y hover |
+| `--primary-fill` | `#086338` | `#145B39` | Paneles con texto blanco |
+| `--primary-bright` | `#21BD68` | `#34D27D` | Verde de marca para datos y gráficos |
 | `--primary-ink` | `#FFFFFF` | `#04301C` | Texto sobre fondo `--primary` |
 | `--primary-soft` | `#E2F6EC` | `#16301F` | Fondos sutiles con tinte primario (badges, chips) |
-| `--primary-glow` | `rgba(33,189,104,.28)` | `rgba(52,210,125,.22)` | Sombras/glow alrededor de elementos primarios |
+| `--primary-glow` | `transparent` | `transparent` | Compatibilidad con componentes antiguos; no usar para nuevos efectos |
 | `--accent` | `#E07A42` (naranja) | `#F0996A` | Segundo color de acento, uso puntual |
 | `--accent-soft` | `#FBE8DC` | `#2C2018` | Fondos sutiles con tinte de acento |
 
@@ -132,7 +134,7 @@ El headline usa `<em className="not-italic text-green-600">` para destacar palab
 ```jsx
 style={{
   background: 'var(--primary)', color: 'var(--primary-ink)',
-  fontWeight: 800, padding: '9px 0', borderRadius: 999, border: 'none', cursor: 'pointer',
+  fontWeight: 600, padding: '12px 20px', borderRadius: 10, border: 'none', cursor: 'pointer',
 }}
 ```
 
@@ -145,6 +147,10 @@ style={{ background: 'var(--primary-soft)', color: 'var(--primary-deep)' }}
 ```jsx
 style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 20 }}
 ```
+
+### Refinamiento visual
+
+Las vistas web siguen las reglas de [Unslop](https://github.com/heydamir/unslop) de Damir Sokolovsky (@heydamir), CC BY 4.0, adaptadas a la identidad de Brota. Se priorizan superficies tranquilas, un solo acento por vista, texto legible, iconos de línea, estados de foco visibles y movimiento que explique una acción. Las vistas de resultados y contenido aportan el detalle visual; las sombras coloreadas, degradados decorativos y pulsos continuos no forman parte de la interfaz.
 
 ---
 

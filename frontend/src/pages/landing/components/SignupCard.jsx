@@ -251,9 +251,9 @@ function SignupCard({
           disabled={loading}
           style={{
             background: 'var(--primary)', color: 'var(--primary-ink)',
-            textAlign: 'center', fontWeight: 800, fontSize: 15,
+            textAlign: 'center', fontWeight: 700, fontSize: 15,
             padding: 14, borderRadius: 13, border: 'none', cursor: 'pointer',
-            boxShadow: '0 8px 20px var(--primary-glow)',
+            boxShadow: 'none',
             opacity: loading ? .6 : 1, marginTop: 6,
           }}
         >

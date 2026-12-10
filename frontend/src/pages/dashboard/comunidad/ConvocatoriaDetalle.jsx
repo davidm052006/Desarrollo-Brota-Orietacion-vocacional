@@ -64,14 +64,14 @@ export default function ConvocatoriaDetalle() {
           {/* Cabecera */}
           <div style={{ background: 'var(--surface)', border: `1px solid var(--line)`, borderRadius: 20, padding: '26px 28px', borderLeft: `5px solid ${color}`, marginBottom: 20 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14, flexWrap: 'wrap' }}>
-              <span style={{ background: bg, color, fontSize: 12, fontWeight: 800, padding: '4px 12px', borderRadius: 999, textTransform: 'uppercase', letterSpacing: '.5px' }}>
+              <span style={{ background: bg, color, fontSize: 12, fontWeight: 700, padding: '4px 12px', borderRadius: 999, textTransform: 'uppercase', letterSpacing: '.5px' }}>
                 {datos.type}
               </span>
               <span style={{ fontSize: 12.5, fontWeight: urgente ? 800 : 600, color: urgente ? '#dc2626' : 'var(--ink-soft)' }}>
                 ⏳ Cierra en {datos.days} días
               </span>
             </div>
-            <div className="font-display" style={{ fontWeight: 800, fontSize: 24, lineHeight: 1.2, letterSpacing: '-.5px', marginBottom: 10 }}>
+            <div className="font-display" style={{ fontWeight: 700, fontSize: 24, lineHeight: 1.2, letterSpacing: '-.5px', marginBottom: 10 }}>
               {datos.title || datos.titulo}
             </div>
             <div style={{ fontSize: 13.5, color: 'var(--ink-soft)' }}>
@@ -91,7 +91,7 @@ export default function ConvocatoriaDetalle() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>
                 {requisitos.map((r, i) => (
                   <div key={i} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-                    <span style={{ color: 'var(--primary)', fontWeight: 800, fontSize: 15, marginTop: 1 }}>✓</span>
+                    <span style={{ color: 'var(--primary)', fontWeight: 700, fontSize: 15, marginTop: 1 }}>✓</span>
                     <span style={{ fontSize: 13.5, color: 'var(--ink)', lineHeight: 1.5 }}>{r}</span>
                   </div>
                 ))}
@@ -110,7 +110,7 @@ export default function ConvocatoriaDetalle() {
                       width: 30, height: 30, borderRadius: '50%', flexShrink: 0,
                       background: 'var(--primary-soft)', color: 'var(--primary-deep)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      fontWeight: 800, fontSize: 13,
+                      fontWeight: 700, fontSize: 13,
                     }}>{p.num}</span>
                     <span style={{ fontSize: 13.5, color: 'var(--ink)', lineHeight: 1.5, paddingTop: 4 }}>{p.texto}</span>
                   </div>
@@ -125,9 +125,9 @@ export default function ConvocatoriaDetalle() {
               <a href={datos.url} target="_blank" rel="noopener noreferrer" style={{
                 flex: 1, display: 'block', textAlign: 'center',
                 background: 'var(--primary)', color: 'var(--primary-ink)',
-                fontWeight: 800, fontSize: 14.5, padding: '14px',
+                fontWeight: 700, fontSize: 14.5, padding: '14px',
                 borderRadius: 14, textDecoration: 'none',
-                boxShadow: '0 8px 20px var(--primary-glow)',
+                boxShadow: 'none',
               }}>
                 Ir al portal oficial →
               </a>

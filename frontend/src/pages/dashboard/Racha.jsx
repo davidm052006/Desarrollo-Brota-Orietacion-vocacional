@@ -66,7 +66,7 @@ export default function Racha({ user, isDemoMode = false }) {
     return (
       <DashboardLayout isDemoMode={isDemoMode}>
         <div style={{ display: 'flex', justifyContent: 'center', padding: '80px 0' }}>
-          <p style={{ color: 'var(--ink-soft)', fontSize: 14 }} className="animate-pulse">Cargando…</p>
+          <p style={{ color: 'var(--ink-soft)', fontSize: 14 }}>Cargando…</p>
         </div>
       </DashboardLayout>
     );
@@ -118,7 +118,7 @@ export default function Racha({ user, isDemoMode = false }) {
               style={{ width: '100%', height: '100%', display: 'block' }}
             />
           </div>
-          <div className="font-display" style={{ fontSize: 36, fontWeight: 800, lineHeight: 1 }}>
+          <div className="font-display" style={{ fontSize: 36, fontWeight: 700, lineHeight: 1 }}>
             {dias} {dias === 1 ? 'día' : 'días'}
           </div>
           <div style={{ fontSize: 15, fontWeight: 700, marginTop: 8 }}>{titulo}</div>

@@ -1,30 +1,13 @@
-const TINTS = {
-  green:  'var(--primary-soft)',
-  yellow: 'var(--accent-soft)',
-  blue:   'var(--primary-soft)',
-  purple: 'var(--accent-soft)',
-  red:    'var(--accent-soft)',
-};
-
-export default function StatsCard({ label, value, icon, color }) {
-  const tint = TINTS[color] ?? 'var(--primary-soft)';
-
+export default function StatsCard({ label, value }) {
   return (
     <div style={{
       background: 'var(--surface)', border: '1px solid var(--line)',
-      borderRadius: 16, padding: 16, boxShadow: 'var(--shadow)',
-      display: 'flex', alignItems: 'center', gap: 13,
+      borderRadius: 14, padding: 20,
+      display: 'flex', flexDirection: 'column', gap: 12,
     }}>
-      <div style={{
-        width: 46, height: 46, borderRadius: 13, background: tint,
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        fontSize: 20, flexShrink: 0,
-      }}>
-        {icon}
-      </div>
       <div>
-        <div style={{ fontSize: 11.5, color: 'var(--ink-soft)' }}>{label}</div>
-        <div className="font-display" style={{ fontWeight: 800, fontSize: 23, lineHeight: 1 }}>{value}</div>
+        <div style={{ fontSize: 12, color: 'var(--ink-soft)' }}>{label}</div>
+        <div className="font-display" style={{ fontWeight: 600, fontSize: 28, lineHeight: 1, marginTop: 8, fontVariantNumeric: 'tabular-nums' }}>{value}</div>
       </div>
     </div>
   );

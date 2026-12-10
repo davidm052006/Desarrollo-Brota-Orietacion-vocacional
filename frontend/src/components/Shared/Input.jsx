@@ -12,12 +12,12 @@ function Input({ type = "text", value, onChange, placeholder, error, className =
                 value={value}
                 onChange={onChange}
                 placeholder={placeholder}
-                className={`bg-[var(--color-surface)] text-black border px-4 py-3 text-base rounded-[var(--radius-md)] outline-none transition-all duration-200 w-full focus:ring-3 focus:ring-[var(--color-primary)]/30 placeholder:text-slate-400 ${
+                className={`bg-[var(--surface-2)] text-[var(--ink)] border px-4 py-3 text-base rounded-[var(--radius-md)] transition-colors duration-150 w-full placeholder:text-[var(--ink-soft)] ${
                     isPassword ? 'pr-12' : ''
                 } ${
                     error
                         ? 'border-red-500 focus:border-red-500'
-                        : 'border-black focus:border-black'
+                        : 'border-[var(--line)] focus:border-primary'
                 } ${className}`}
             />
 

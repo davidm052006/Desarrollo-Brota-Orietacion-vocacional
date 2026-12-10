@@ -23,14 +23,14 @@ function ProfileSidebar({ profile }) {
         role="button"
         tabIndex={0}
         style={{
-          background: 'linear-gradient(135deg, var(--accent), var(--primary))',
-          borderRadius: 20, padding: 20, color: '#fff', cursor: 'pointer',
+          background: 'var(--surface)', border: '1px solid var(--line)',
+          borderRadius: 16, padding: 20, color: 'var(--ink)', cursor: 'pointer',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <img src="/icons/icon-racha.svg" alt="" style={{ width: 24, height: 24 }} />
           <div>
-            <div className="font-display" style={{ fontWeight: 800, fontSize: 22, lineHeight: 1 }}>
+            <div className="font-display" style={{ fontWeight: 700, fontSize: 22, lineHeight: 1 }}>
               {diasRacha} días
             </div>
             <div style={{ fontSize: 12, opacity: .92 }}>de racha activa</div>
@@ -40,31 +40,31 @@ function ProfileSidebar({ profile }) {
           {Array.from({ length: 7 }).map((_, i) => (
             <span key={i} style={{
               flex: 1, height: 30, borderRadius: 8,
-              background: i < diasRacha ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.3)',
-              border: i < diasRacha ? 'none' : '1.5px dashed rgba(255,255,255,.6)',
+              background: i < diasRacha ? 'var(--primary)' : 'var(--surface-2)',
+              border: i < diasRacha ? 'none' : '1px solid var(--line)',
             }} />
           ))}
         </div>
         <div style={{ fontSize: 11.5, opacity: .92, marginTop: 10 }}>
-          ¡Vuelve mañana para no perder tu racha!
+          Vuelve mañana para continuar tu racha
         </div>
       </div>
 
       {/* Frase del día */}
       <div style={{
-        flex: 1, background: 'var(--primary-soft)',
+        flex: 1, background: 'var(--surface-2)',
         border: '1px solid var(--line)', borderRadius: 20, padding: 22,
         display: 'flex', flexDirection: 'column', justifyContent: 'center',
       }}>
-        <div style={{ fontSize: 30, color: 'var(--primary)', lineHeight: 1 }}>"</div>
+        <div style={{ fontSize: 24, color: 'var(--primary)', lineHeight: 1 }}>“</div>
         <div className="font-display" style={{
-          fontStyle: 'italic', fontWeight: 700, fontSize: 15,
+          fontWeight: 600, fontSize: 15,
           color: 'var(--ink)', lineHeight: 1.4, marginTop: -4,
         }}>
           {FRASE_DEL_DIA}
         </div>
         <div style={{ fontSize: 12, color: 'var(--ink-soft)', marginTop: 12 }}>
-          Tu frase del día 🌱
+          Para seguir explorando
         </div>
       </div>
 
@@ -101,7 +101,7 @@ export default function Dashboard({ user, isDemoMode = false }) {
     return (
       <DashboardLayout isDemoMode={isDemoMode}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '60vh' }}>
-          <p style={{ color: 'var(--ink-soft)', fontSize: 14 }} className="animate-pulse">
+          <p style={{ color: 'var(--ink-soft)', fontSize: 14 }}>
             Cargando tu perfil…
           </p>
         </div>

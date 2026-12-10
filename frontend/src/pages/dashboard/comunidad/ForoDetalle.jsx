@@ -19,7 +19,7 @@ function VoteControl({ votos }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, flexShrink: 0 }}>
       <button onClick={vote} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 18, color: voted ? 'var(--primary)' : 'var(--ink-soft)', lineHeight: 1, padding: '2px 6px' }}>▲</button>
-      <span style={{ fontWeight: 800, fontSize: 15, color: 'var(--primary-deep)' }}>{count}</span>
+      <span style={{ fontWeight: 700, fontSize: 15, color: 'var(--primary-deep)' }}>{count}</span>
     </div>
   );
 }
@@ -47,7 +47,7 @@ function ModalNuevoPost({ foroId, onClose, onPublicado }) {
         display: 'flex', flexDirection: 'column', gap: 16,
       }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div className="font-display" style={{ fontWeight: 800, fontSize: 20 }}>Nuevo post</div>
+          <div className="font-display" style={{ fontWeight: 700, fontSize: 20 }}>Nuevo post</div>
           <button type="button" onClick={onClose} style={{ width: 32, height: 32, borderRadius: '50%', background: 'var(--surface-2)', border: 'none', cursor: 'pointer', fontSize: 15 }}>✕</button>
         </div>
         {[
@@ -120,7 +120,7 @@ export default function ForoDetalle() {
                 display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, flexShrink: 0,
               }}>{foro.icon}</div>
               <div>
-                <div className="font-display" style={{ fontWeight: 800, fontSize: 22, letterSpacing: '-.5px' }}>
+                <div className="font-display" style={{ fontWeight: 700, fontSize: 22, letterSpacing: '-.5px' }}>
                   {foro.nombre}
                 </div>
                 <div style={{ fontSize: 12.5, color: 'var(--ink-soft)', marginTop: 3 }}>
@@ -132,7 +132,7 @@ export default function ForoDetalle() {
               background: 'var(--primary)', color: 'var(--primary-ink)',
               fontWeight: 700, fontSize: 13.5, padding: '11px 20px',
               borderRadius: 12, border: 'none', cursor: 'pointer',
-              boxShadow: '0 4px 14px var(--primary-glow)', fontFamily: 'inherit',
+              boxShadow: 'none', fontFamily: 'inherit',
             }}>+ Nuevo post</button>
           </div>
 
@@ -185,7 +185,7 @@ export default function ForoDetalle() {
                           width: 28, height: 28, borderRadius: '50%', flexShrink: 0,
                           background: avatarColor(p.ini), color: '#fff',
                           display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          fontWeight: 800, fontSize: 12,
+                          fontWeight: 700, fontSize: 12,
                         }}>{p.ini}</span>
                       )}
                       <span style={{ fontSize: 13, fontWeight: 700 }}>{p.autor_display}</span>

@@ -76,7 +76,7 @@ export default function HistoriaDetalle() {
                   width: 56, height: 56, borderRadius: '50%', flexShrink: 0,
                   background: avatarColor(datos.ini), color: '#fff',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontWeight: 800, fontSize: 22,
+                  fontWeight: 700, fontSize: 22,
                 }}>{datos.ini}</span>
               )}
               <div>
@@ -95,7 +95,7 @@ export default function HistoriaDetalle() {
               </div>
             </div>
 
-            <div className="font-display" style={{ fontWeight: 800, fontSize: 26, lineHeight: 1.2, letterSpacing: '-.5px', marginBottom: 22 }}>
+            <div className="font-display" style={{ fontWeight: 700, fontSize: 26, lineHeight: 1.2, letterSpacing: '-.5px', marginBottom: 22 }}>
               {datos.titulo}
             </div>
 
@@ -148,7 +148,7 @@ export default function HistoriaDetalle() {
                         width: 34, height: 34, borderRadius: '50%', flexShrink: 0,
                         background: avatarColor(r.ini), color: '#fff',
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        fontWeight: 800, fontSize: 14,
+                        fontWeight: 700, fontSize: 14,
                       }}>{r.ini}</span>
                       <span style={{ fontSize: 13, fontWeight: 700 }}>{r.name}</span>
                     </div>

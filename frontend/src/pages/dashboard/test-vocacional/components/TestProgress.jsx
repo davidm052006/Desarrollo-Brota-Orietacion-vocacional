@@ -18,7 +18,7 @@ export default function TestProgress({ progreso = 0 }) {
         borderRadius: 18, padding: '18px 20px', boxShadow: 'var(--shadow)',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={{ fontWeight: 800, fontSize: 14, display: 'flex', alignItems: 'center', gap: 7 }}>
+          <div style={{ fontWeight: 700, fontSize: 14, display: 'flex', alignItems: 'center', gap: 7 }}>
             ⚡ Mini reto · descanso activo
           </div>
         </div>
@@ -40,12 +40,12 @@ export default function TestProgress({ progreso = 0 }) {
 
       {/* Motivational card */}
       <div style={{
-        background: 'linear-gradient(135deg, var(--primary-deep), var(--primary))',
+        background: 'var(--primary-fill)',
         borderRadius: 18, padding: 20, color: '#fff',
         display: 'flex', alignItems: 'center', gap: 14,
       }}>
         <div style={{ flex: 1 }}>
-          <div className="font-display" style={{ fontWeight: 800, fontSize: 15 }}>
+          <div className="font-display" style={{ fontWeight: 700, fontSize: 15 }}>
             Cada respuesta te acerca a tu mejor versión.
           </div>
           <div style={{ fontSize: 12, opacity: .9, marginTop: 6 }}>

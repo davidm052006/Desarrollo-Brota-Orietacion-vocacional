@@ -27,7 +27,7 @@ export default function ModalCompartirHistoria({ onClose }) {
         maxWidth: 500, width: '100%', boxShadow: '0 24px 60px rgba(0,0,0,.25)', textAlign: 'center',
       }}>
         <div style={{ fontSize: 44, marginBottom: 16 }}>🌱</div>
-        <div className="font-display" style={{ fontWeight: 800, fontSize: 20, marginBottom: 10 }}>
+        <div className="font-display" style={{ fontWeight: 700, fontSize: 20, marginBottom: 10 }}>
           ¡Gracias por compartir tu historia!
         </div>
         <div style={{ fontSize: 13.5, color: 'var(--ink-soft)', lineHeight: 1.6, marginBottom: 28 }}>
@@ -51,7 +51,7 @@ export default function ModalCompartirHistoria({ onClose }) {
       }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
           <div style={{ flex: 1 }}>
-            <div className="font-display" style={{ fontWeight: 800, fontSize: 22, lineHeight: 1.15 }}>
+            <div className="font-display" style={{ fontWeight: 700, fontSize: 22, lineHeight: 1.15 }}>
               Comparte tu historia 🌱
             </div>
             <div style={{ fontSize: 13, color: 'var(--ink-soft)', marginTop: 6 }}>

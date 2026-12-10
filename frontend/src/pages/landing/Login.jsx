@@ -18,9 +18,9 @@ function LoginHero() {
     <div style={{ maxWidth: 440 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
         <BrotaLogo />
-        <span className="font-display" style={{ fontWeight: 800, fontSize: 46, color: 'var(--primary)', letterSpacing: -1 }}>BROTA</span>
+        <span className="font-display" style={{ fontWeight: 700, fontSize: 46, color: 'var(--primary)', letterSpacing: -1 }}>BROTA</span>
       </div>
-      <div className="font-display" style={{ fontWeight: 800, fontSize: 32, marginTop: 26, lineHeight: 1.1, color: 'var(--ink)' }}>
+      <div className="font-display" style={{ fontWeight: 700, fontSize: 32, marginTop: 26, lineHeight: 1.1, color: 'var(--ink)' }}>
         Tu camino sigue justo donde lo dejaste.
       </div>
       <div style={{ fontSize: 15, color: 'var(--ink-soft)', marginTop: 14, lineHeight: 1.55 }}>
@@ -32,30 +32,30 @@ function LoginHero() {
 
 function SignupHero() {
   const FEATURES = [
-    { icon: '✅', tint: 'var(--primary-soft)', text: 'Test vocacional 100% gratuito' },
-    { icon: '🧭', tint: 'var(--accent-soft)',  text: '7.000+ programas disponibles'  },
-    { icon: '🔒', tint: 'var(--primary-soft)', text: 'Tus datos siempre protegidos'  },
+    { icon: '/icons/icon-confirmar.svg', text: 'Test vocacional gratuito' },
+    { icon: '/icons/icon-profesiones.svg', text: 'Programas para explorar' },
+    { icon: '/icons/icon-ruta.svg', text: 'Rutas para seguir aprendiendo' },
   ];
 
   return (
     <div style={{ maxWidth: 430 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
         <BrotaLogo size={52} />
-        <span className="font-display" style={{ fontWeight: 800, fontSize: 44, color: 'var(--primary)', letterSpacing: -1 }}>BROTA</span>
+        <span className="font-display" style={{ fontWeight: 700, fontSize: 44, color: 'var(--primary)', letterSpacing: -1 }}>BROTA</span>
       </div>
-      <div className="font-display" style={{ fontWeight: 800, fontSize: 30, marginTop: 24, lineHeight: 1.1, color: 'var(--ink)' }}>
+      <div className="font-display" style={{ fontWeight: 700, fontSize: 30, marginTop: 24, lineHeight: 1.1, color: 'var(--ink)' }}>
         Crea tu cuenta y empieza a <span style={{ color: 'var(--primary)' }}>crecer.</span>
       </div>
       <div style={{ fontSize: 15, color: 'var(--ink-soft)', marginTop: 14, lineHeight: 1.55 }}>
         Orientación vocacional pensada para ti, desde grado 9° hasta la especialización profesional.
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 26 }}>
-        {FEATURES.map(({ icon, tint, text }) => (
+        {FEATURES.map(({ icon, text }) => (
           <div key={text} style={{ display: 'flex', alignItems: 'center', gap: 11, fontSize: 14, fontWeight: 600 }}>
             <span style={{
-              width: 30, height: 30, borderRadius: 9, background: tint,
+              width: 30, height: 30, borderRadius: 8, background: 'var(--surface-2)',
               display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-            }}>{icon}</span>
+            }}><img src={icon} alt="" style={{ width: 17, height: 17 }} /></span>
             {text}
           </div>
         ))}
@@ -69,9 +69,9 @@ function ForgotHero() {
     <div style={{ maxWidth: 440 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
         <BrotaLogo />
-        <span className="font-display" style={{ fontWeight: 800, fontSize: 46, color: 'var(--primary)', letterSpacing: -1 }}>BROTA</span>
+        <span className="font-display" style={{ fontWeight: 700, fontSize: 46, color: 'var(--primary)', letterSpacing: -1 }}>BROTA</span>
       </div>
-      <div className="font-display" style={{ fontWeight: 800, fontSize: 32, marginTop: 26, lineHeight: 1.1, color: 'var(--ink)' }}>
+      <div className="font-display" style={{ fontWeight: 700, fontSize: 32, marginTop: 26, lineHeight: 1.1, color: 'var(--ink)' }}>
         Recupera el acceso a tu cuenta.
       </div>
       <div style={{ fontSize: 15, color: 'var(--ink-soft)', marginTop: 14, lineHeight: 1.55 }}>
@@ -173,17 +173,17 @@ const cardMap = {
         title={dark ? 'Modo claro' : 'Modo oscuro'}
         style={{
           position: 'fixed', top: 16, right: 16, zIndex: 50,
-          width: 38, height: 38, borderRadius: 11,
+          minWidth: 60, height: 38, padding: '0 10px', borderRadius: 10,
           background: 'var(--surface-2)', border: '1px solid var(--line)',
-          cursor: 'pointer', fontSize: 15,
+          cursor: 'pointer', fontSize: 12, fontWeight: 600,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}
       >
-        {dark ? '☀️' : '🌙'}
+        {dark ? 'Claro' : 'Oscuro'}
       </button>
 
       {/* Contenido */}
-      <main style={{
+      <main className="brota-auth-main" style={{
         flex: 1, display: 'grid',
         gridTemplateColumns: '1fr 1fr',
         alignItems: 'center',
@@ -199,8 +199,7 @@ const cardMap = {
       </main>
 
       {/* Footer */}
-      <div style={{ height: 3, background: 'linear-gradient(90deg, var(--primary), var(--accent))' }} />
-      <footer style={{
+      <footer className="brota-auth-footer" style={{
         background: 'var(--surface)', borderTop: '1px solid var(--line)',
         padding: '20px 56px',
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
@@ -211,7 +210,7 @@ const cardMap = {
               <path d="M16 31 V15" stroke="var(--primary)" strokeWidth="2.6"/>
               <path d="M16 18 C16 11 9 8.5 4.5 8.5 C4.5 16 10 19 16 19 Z" fill="var(--primary)"/>
             </svg>
-            <span className="font-display" style={{ fontWeight: 800, fontSize: 16, color: 'var(--ink)' }}>BROTA</span>
+            <span className="font-display" style={{ fontWeight: 700, fontSize: 16, color: 'var(--ink)' }}>BROTA</span>
           </div>
           <div style={{ fontSize: 11.5, color: 'var(--ink-soft)', marginTop: 3 }}>
             Orientación vocacional para tu futuro
@@ -223,9 +222,6 @@ const cardMap = {
           <Link to="/privacidad" style={{ color: 'var(--ink-soft)', textDecoration: 'none' }}>Privacidad</Link>
           <Link to="/terminos"   style={{ color: 'var(--ink-soft)', textDecoration: 'none' }}>Términos</Link>
         </nav>
-        <div style={{ fontSize: 15, color: 'var(--ink-soft)', display: 'flex', gap: 12 }}>
-          📷 💼 ✖
-        </div>
       </footer>
 
     </div>

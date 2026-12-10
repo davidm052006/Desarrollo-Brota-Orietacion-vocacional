@@ -137,12 +137,12 @@ export default function Ajustes({ user, isDemoMode = false }) {
   return (
     <DashboardLayout profile={profileFull} isDemoMode={isDemoMode}>
       <div style={{ maxWidth: 620, margin: '0 auto', padding: '28px 28px 60px' }}>
-        <h1 className="font-display" style={{ fontSize: 24, fontWeight: 800, marginBottom: 22 }}>
+        <h1 className="font-display" style={{ fontSize: 24, fontWeight: 700, marginBottom: 22 }}>
           Ajustes
         </h1>
 
         {loadingProfile ? (
-          <p style={{ color: 'var(--ink-soft)', fontSize: 14 }} className="animate-pulse">Cargando…</p>
+          <p style={{ color: 'var(--ink-soft)', fontSize: 14 }}>Cargando…</p>
         ) : (
           <>
             <Card icono="/icons/icon-apariencia.svg" titulo="Apariencia">

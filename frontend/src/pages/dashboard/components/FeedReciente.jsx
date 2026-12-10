@@ -51,7 +51,7 @@ export default function FeedReciente({ limite = 8 }) {
       padding: '22px 24px',
     }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-        <div className="font-display" style={{ fontWeight: 800, fontSize: 17 }}>Últimas publicaciones</div>
+        <div className="font-display" style={{ fontWeight: 700, fontSize: 17 }}>Últimas publicaciones</div>
         <button
           onClick={() => navigate('/dashboard/comunidad')}
           style={{
@@ -64,11 +64,11 @@ export default function FeedReciente({ limite = 8 }) {
       </div>
 
       {loading ? (
-        <p style={{ color: 'var(--ink-soft)', fontSize: 13 }} className="animate-pulse">Cargando…</p>
+        <p style={{ color: 'var(--ink-soft)', fontSize: 13 }}>Cargando…</p>
       ) : items.length === 0 ? (
         <p style={{ color: 'var(--ink-soft)', fontSize: 13 }}>Todavía no hay publicaciones en la comunidad.</p>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12 }}>
+        <div className="brota-feed-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12 }}>
           {items.map(item => {
             const c = COLOR_TIPO[item.tipo] || COLOR_TIPO.post;
             return (

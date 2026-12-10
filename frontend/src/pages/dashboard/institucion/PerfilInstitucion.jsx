@@ -99,7 +99,7 @@ export default function PerfilInstitucion({ user }) {
           ← Volver
         </button>
 
-        <h1 className="font-display" style={{ fontSize: 24, fontWeight: 800, marginBottom: 4 }}>
+        <h1 className="font-display" style={{ fontSize: 24, fontWeight: 700, marginBottom: 4 }}>
           Mi institución
         </h1>
         <p style={{ fontSize: 13, color: 'var(--ink-soft)', marginBottom: 16 }}>
@@ -109,7 +109,7 @@ export default function PerfilInstitucion({ user }) {
         <InstitucionNav />
 
         {loading ? (
-          <p style={{ color: 'var(--ink-soft)', fontSize: 14 }} className="animate-pulse">Cargando…</p>
+          <p style={{ color: 'var(--ink-soft)', fontSize: 14 }}>Cargando…</p>
         ) : !perfil?.institucion_id ? (
           <div style={cardStyle}>
             <p style={{ fontSize: 13.5, color: 'var(--ink)' }}>
@@ -122,7 +122,7 @@ export default function PerfilInstitucion({ user }) {
             <div style={cardStyle}>
               <h2 style={{ fontSize: 14, fontWeight: 700, marginBottom: 12 }}>Datos oficiales</h2>
               <p style={{ fontSize: 11.5, color: 'var(--ink-soft)', marginBottom: 12 }}>
-                Vienen del catálogo del Ministerio de Educación — si algo está mal, avisale a un administrador.
+                Son los datos del catálogo de Brota. Si algo está mal, avisa a un administrador.
               </p>
               <Dato label="Nombre"       value={institucion?.nombre} />
               <Dato label="Tipo"         value={institucion?.tipo} />

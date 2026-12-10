@@ -95,7 +95,7 @@ export default function Rutas({ user, isDemoMode = false }) {
   return (
     <DashboardLayout isDemoMode={isDemoMode}>
       <div style={{ maxWidth: 680, margin: '0 auto', padding: '28px 28px 60px' }}>
-        <h1 className="font-display" style={{ fontSize: 24, fontWeight: 800, marginBottom: 6 }}>
+        <h1 className="font-display" style={{ fontSize: 24, fontWeight: 700, marginBottom: 6 }}>
           Rutas formativas
         </h1>
         <p style={{ fontSize: 13.5, color: 'var(--ink-soft)', marginBottom: 22 }}>
@@ -103,7 +103,7 @@ export default function Rutas({ user, isDemoMode = false }) {
         </p>
 
         {cargandoAreas ? (
-          <p style={{ color: 'var(--ink-soft)', fontSize: 14 }} className="animate-pulse">Cargando…</p>
+          <p style={{ color: 'var(--ink-soft)', fontSize: 14 }}>Cargando…</p>
         ) : (
           <>
             {categoriasResultado === null || esInstitucion ? null : categoriasResultado.length === 0 ? (
@@ -155,7 +155,7 @@ export default function Rutas({ user, isDemoMode = false }) {
             )}
 
             {areaActiva && cargandoContenido && (
-              <p style={{ color: 'var(--ink-soft)', fontSize: 14 }} className="animate-pulse">Cargando…</p>
+              <p style={{ color: 'var(--ink-soft)', fontSize: 14 }}>Cargando…</p>
             )}
 
             {areaActiva && !cargandoContenido && contenido && (

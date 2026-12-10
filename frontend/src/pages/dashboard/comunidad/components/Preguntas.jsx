@@ -48,7 +48,7 @@ export default function Preguntas({ data, cargando, onPreguntar, onPreguntaClick
                     width: 34, height: 34, borderRadius: '50%',
                     background: avatarColor(q.ini), color: '#fff',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontWeight: 800, fontSize: 13, flexShrink: 0,
+                    fontWeight: 700, fontSize: 13, flexShrink: 0,
                   }}>{q.ini}</span>
                 )}
                 <span style={{ fontSize: 13, fontWeight: 700 }}>{q.name}</span>

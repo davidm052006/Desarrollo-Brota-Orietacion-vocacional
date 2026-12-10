@@ -78,7 +78,7 @@ export default function Comunidad() {
     <DashboardLayout>
       <div style={{ padding: '22px 28px 0', background: 'var(--bg)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
-          <div className="font-display" style={{ fontWeight: 800, fontSize: 26, letterSpacing: '-.6px', margin: 0 }}>
+          <div className="font-display" style={{ fontWeight: 700, fontSize: 26, letterSpacing: '-.6px', margin: 0 }}>
             Comunidad
           </div>
           <span style={{
@@ -151,7 +151,7 @@ export default function Comunidad() {
           background: 'var(--primary)', color: 'var(--primary-ink)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           fontSize: 24, fontWeight: 700, cursor: 'pointer',
-          boxShadow: '0 10px 26px var(--primary-glow)', zIndex: 40,
+          boxShadow: 'none', zIndex: 40,
           border: 'none', fontFamily: 'inherit',
         }}>{fabLabel}</button>
       )}

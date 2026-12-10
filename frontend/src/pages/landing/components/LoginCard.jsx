@@ -53,7 +53,7 @@ function LoginCard({
   onSwitchToSignup, onSwitchToForgotPassword,
 }) {
   return (
-    <AuthCardShell title="Accede a tu cuenta" description="¡Qué bueno verte de nuevo! 🌱">
+    <AuthCardShell title="Accede a tu cuenta" description="Continúa tu camino vocacional">
       {error && (
         <div style={{
           background: 'var(--accent-soft)', border: '1px solid var(--accent)',
@@ -82,9 +82,8 @@ function LoginCard({
           disabled={loading}
           style={{
             background: 'var(--primary)', color: 'var(--primary-ink)',
-            textAlign: 'center', fontWeight: 800, fontSize: 15,
+            textAlign: 'center', fontWeight: 700, fontSize: 15,
             padding: 14, borderRadius: 13, border: 'none', cursor: 'pointer',
-            boxShadow: '0 8px 20px var(--primary-glow)',
             opacity: loading ? .6 : 1, marginTop: 2,
           }}
         >
@@ -124,7 +123,7 @@ function LoginCard({
             fontSize: 12.5, fontWeight: 700, color: 'var(--ink-soft)', textDecoration: 'none',
           }}
         >
-          🏫 ¿Sos una institución? Solicitá acceso →
+          ¿Sos una institución? Solicitá acceso →
         </Link>
       </div>
     </AuthCardShell>

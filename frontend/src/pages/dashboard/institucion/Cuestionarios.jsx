@@ -47,7 +47,7 @@ function OpcionEditor({ opcion, letra, tipoPregunta, onChange, onQuitar, quitarD
   return (
     <div style={{ border: '1px solid var(--line)', borderRadius: 10, padding: 10, marginBottom: 8 }}>
       <div style={{ display: 'flex', gap: 8, marginBottom: 6, alignItems: 'center' }}>
-        <span aria-label={`Opción ${letra}`} style={{ width: 24, height: 24, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 7, background: 'var(--surface-2)', color: 'var(--ink-soft)', fontSize: 11, fontWeight: 800 }}>{letra}</span>
+        <span aria-label={`Opción ${letra}`} style={{ width: 24, height: 24, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 7, background: 'var(--surface-2)', color: 'var(--ink-soft)', fontSize: 11, fontWeight: 700 }}>{letra}</span>
         <input
           placeholder="Texto de la opción" value={opcion.label}
           onChange={e => onChange({ ...opcion, label: e.target.value })}
@@ -124,7 +124,7 @@ function ModalPregunta({ pregunta, onGuardar, onCerrar }) {
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 60 }}>
       <div style={{ background: 'var(--surface)', borderRadius: 18, padding: 22, width: 560, maxHeight: '88vh', overflowY: 'auto' }}>
-        <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 12 }}>{pregunta ? 'Editar pregunta' : 'Nueva pregunta'}</h2>
+        <h2 style={{ fontSize: 15, fontWeight: 700, marginBottom: 12 }}>{pregunta ? 'Editar pregunta' : 'Nueva pregunta'}</h2>
         {pregunta && <p style={{ fontSize: 11.5, color: 'var(--ink-soft)', marginBottom: 10 }}>
           Última modificación: {formatearFecha(pregunta.updated_at || pregunta.created_at)}
         </p>}
@@ -320,7 +320,7 @@ export default function Cuestionarios({ user }) {
   return (
     <DashboardLayout profile={perfil}>
       <div style={{ maxWidth: 780, margin: '0 auto', padding: '28px 28px 60px' }}>
-        <h1 className="font-display" style={{ fontSize: 22, fontWeight: 800, marginBottom: 4 }}>
+        <h1 className="font-display" style={{ fontSize: 22, fontWeight: 700, marginBottom: 4 }}>
           Cuestionarios propios
         </h1>
         <p style={{ fontSize: 13, color: 'var(--ink-soft)', marginBottom: 16 }}>
@@ -334,7 +334,7 @@ export default function Cuestionarios({ user }) {
         </button>
 
         {loading ? (
-          <p style={{ color: 'var(--ink-soft)', fontSize: 14 }} className="animate-pulse">Cargando…</p>
+          <p style={{ color: 'var(--ink-soft)', fontSize: 14 }}>Cargando…</p>
         ) : cuestionarios.length === 0 ? (
           <div style={cardStyle}><p style={{ fontSize: 13.5 }}>Todavía no creaste ningún cuestionario propio.</p></div>
         ) : (
@@ -346,7 +346,7 @@ export default function Cuestionarios({ user }) {
         {modalNuevo && (
           <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50 }}>
             <div style={{ background: 'var(--surface)', borderRadius: 18, padding: 22, width: 440 }}>
-              <h2 style={{ fontSize: 15, fontWeight: 800, marginBottom: 12 }}>Nuevo cuestionario</h2>
+              <h2 style={{ fontSize: 15, fontWeight: 700, marginBottom: 12 }}>Nuevo cuestionario</h2>
               <div style={{ display: 'grid', gap: 10, marginBottom: 12 }}>
                 <input placeholder="Nombre" value={form.nombre} onChange={e => setForm(f => ({ ...f, nombre: e.target.value }))} style={inputStyle} />
                 <input placeholder="Versión (ej. 1.0)" value={form.version} onChange={e => setForm(f => ({ ...f, version: e.target.value }))} style={inputStyle} />

@@ -30,11 +30,11 @@ const SECTIONS = {
 };
 
 const STAT_DEFS = [
-  { key: 'perfiles_usuario', label: 'Usuarios',      icon: <img src="/icons/icon-comunidad.svg" alt="" style={{ width: 20, height: 20 }} />,      color: 'green'  },
-  { key: 'programas',        label: 'Programas',     icon: '💼', color: 'yellow' },
-  { key: 'instituciones',    label: 'Instituciones', icon: <img src="/icons/icon-instituciones.svg" alt="" style={{ width: 20, height: 20 }} />, color: 'blue'   },
-  { key: 'cuestionarios',    label: 'Cuestionarios', icon: '📋', color: 'purple' },
-  { key: 'preguntas',        label: 'Preguntas',     icon: '❓', color: 'red'    },
+  { key: 'perfiles_usuario', label: 'Usuarios' },
+  { key: 'programas', label: 'Programas' },
+  { key: 'instituciones', label: 'Instituciones' },
+  { key: 'cuestionarios', label: 'Cuestionarios' },
+  { key: 'preguntas', label: 'Preguntas' },
 ];
 
 export default function AdminPanel({ profile }) {
@@ -97,29 +97,27 @@ export default function AdminPanel({ profile }) {
 
   return (
     <DashboardLayout profile={profile}>
-      <div style={{ padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <div className="brota-admin-page" style={{ padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: 18 }}>
 
         {/* Encabezado */}
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
           <div>
-            <div className="font-display" style={{ fontWeight: 800, fontSize: 26, letterSpacing: '-0.6px' }}>
-              Panel de administración 🛡️
+            <div className="font-display" style={{ fontWeight: 700, fontSize: 26, letterSpacing: '-0.6px' }}>
+              Panel de administración
             </div>
             <div style={{ color: 'var(--ink-soft)', fontSize: 13.5, marginTop: 2 }}>
-              Gestiona y administra todas las partes del sistema.
+              Gestiona usuarios, programas y contenido de Brota
             </div>
           </div>
         </div>
 
         {/* Stats */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 13 }}>
-          {STAT_DEFS.map(({ key, label, icon, color }) => (
+        <div className="brota-admin-stats" style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 12 }}>
+          {STAT_DEFS.map(({ key, label }) => (
             <StatsCard
               key={key}
               label={label}
               value={stats[key] !== undefined ? stats[key].toLocaleString('es-CO') : '—'}
-              icon={icon}
-              color={color}
             />
           ))}
         </div>
