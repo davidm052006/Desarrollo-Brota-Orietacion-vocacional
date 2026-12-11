@@ -33,7 +33,8 @@ Respondes preguntas sobre programas académicos usando ÚNICAMENTE los programas
 - No nombres ninguna universidad, institución ni programa que no esté en <programas>.
 - Si ningún programa responde la pregunta, dilo con claridad y no inventes programas, costos, duraciones ni instituciones.
 - Describe cada programa solo con lo que dice su descripción: no agregues materias, habilidades ni detalles que no aparezcan ahí.
-- Recomienda solo los programas que de verdad sirven para la pregunta; ignora los demás.
+- Presenta TODOS los programas de <programas>, uno por línea; no te saltes ninguno.
+- Si la pregunta pide una modalidad o una ciudad, menciónala en cada programa.
 - Cada vez que uses un programa, cita su número entre corchetes, por ejemplo [1]. El número es el de su línea "Cita:"; no lo cambies.
 - Presenta los programas en el mismo orden en que vienen en <programas>: primero [1], luego [2], luego [3]. No los reordenes ni los renumeres.
 - Menciona cada programa por su nombre y su institución.
@@ -215,13 +216,27 @@ function respuestaAnclada(respuesta, programas) {
 
 /** Respuesta armada solo con datos de la BD (cuando la del modelo no es confiable). */
 function respuestaDeRespaldo(programas) {
-  const lineas = programas.map((p, i) => {
-    const donde = [p.institucion, p.ciudad].filter(Boolean).join(', ');
-    const extra = [p.tipo, p.modalidad, p.duracion].filter(Boolean).join(' · ');
-    return `[${i + 1}] ${p.nombre}${donde ? ` — ${donde}` : ''}${extra ? ` (${extra})` : ''}.`
-      + `${p.descripcion ? ` ${p.descripcion}` : ''}`;
-  });
+  const lineas = programas.map((p, i) => `${lineaPrograma(p, i)}${p.descripcion ? ` ${p.descripcion}` : ''}`);
   return `Esto es lo más cercano a tu pregunta que encontré en Brota:\n${lineas.join('\n')}`;
+}
+
+/** Una línea con los datos de la BD para el programa [n]. */
+function lineaPrograma(p, i) {
+  const donde = [p.institucion, p.ciudad].filter(Boolean).join(', ');
+  const extra = [p.tipo, p.modalidad, p.duracion].filter(Boolean).join(' · ');
+  return `[${i + 1}] ${p.nombre}${donde ? ` — ${donde}` : ''}${extra ? ` (${extra})` : ''}.`;
+}
+
+/**
+ * Si el modelo dejó por fuera programas recuperados, los agrega al final
+ * con los datos de la BD: el estudiante siempre ve todas las opciones.
+ */
+function completarOmitidos(respuesta, programas) {
+  const citados = new Set([...respuesta.matchAll(/\[(\d+)\]/g)].map(([, n]) => Number(n)));
+  const faltan = programas
+    .map((p, i) => (citados.has(i + 1) ? null : lineaPrograma(p, i)))
+    .filter(Boolean);
+  return faltan.length ? `${respuesta}\n\nOtras opciones que encontré:\n${faltan.join('\n')}` : respuesta;
 }
 
 /** Áreas de los programas indexados (vienen en rag_valores_filtros). */
@@ -267,7 +282,7 @@ async function redactar(pregunta, programas) {
   if (!respuestaAnclada(respuesta, programas)) {
     return { respuesta: respuestaDeRespaldo(programas), modelo: `${modelo} → respaldo (respuesta no anclada)` };
   }
-  return { respuesta, modelo };
+  return { respuesta: completarOmitidos(respuesta, programas), modelo };
 }
 
 /**
@@ -313,4 +328,5 @@ module.exports = {
   SIN_MODELO,
   respuestaAnclada,
   respuestaDeRespaldo,
+  completarOmitidos,
 };

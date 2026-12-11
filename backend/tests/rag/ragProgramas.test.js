@@ -31,7 +31,7 @@ jest.mock('@anthropic-ai/sdk', () => {
 const embeddingsReal = jest.requireActual('../../src/rag/embeddings');
 const {
   buscarProgramas, armarContexto, mensajeUsuario, redactar, preguntar, modeloGenerador,
-  MODELO_OLLAMA, MODELO_CLAUDE, SIN_MODELO, respuestaAnclada, INSTRUCCIONES,
+  MODELO_OLLAMA, MODELO_CLAUDE, SIN_MODELO, respuestaAnclada, INSTRUCCIONES, completarOmitidos,
 } = require('../../src/rag/ragProgramas');
 
 const ENFERMERIA = {
@@ -324,6 +324,23 @@ describe('preguntas que deben salir "mal"', () => {
     // Varias citas en una misma frase: cada una junto a su propio nombre
     expect(respuestaAnclada('Mira Profesional Gastronomo [3] y Tecnico Profesional en Cocina [2].', cocina)).toBe(true);
     expect(respuestaAnclada('Mira Profesional Gastronomo [2] y Tecnico Profesional en Cocina [3].', cocina)).toBe(false);
+  });
+
+  test('completarOmitidos agrega con datos de la BD los programas que el modelo se saltó', () => {
+    // Caso real con "me gusta dibujar": llama solo recomendó el [1]
+    const dibujo = [
+      { ...ENFERMERIA, nombre: 'Diseñador Interactivo', institucion: 'FUNDACION UNIVERSITARIA BELLAS ARTES' },
+      { ...ENFERMERIA, nombre: 'Diseñador Gráfico', institucion: 'UNIVERSIDAD CATÓLICA LUIS AMIGÓ' },
+      { ...ENFERMERIA, nombre: 'Diseñador Gráfico', institucion: 'INSTITUCIÓN UNIVERSITARIA PASCUAL BRAVO' },
+    ];
+    const completa = completarOmitidos('Te sirve [1] Diseñador Interactivo.', dibujo);
+    expect(completa).toContain('Otras opciones que encontré:');
+    expect(completa).toContain('[2] Diseñador Gráfico — UNIVERSIDAD CATÓLICA LUIS AMIGÓ');
+    expect(completa).toContain('[3] Diseñador Gráfico — INSTITUCIÓN UNIVERSITARIA PASCUAL BRAVO');
+    expect(completa).not.toContain('[1] Diseñador Interactivo —');
+    // Si ya citó todos, no cambia nada
+    const todas = '[1] Diseñador Interactivo, [2] Diseñador Gráfico y [3] Diseñador Gráfico.';
+    expect(completarOmitidos(todas, dibujo)).toBe(todas);
   });
 
   test('respuestaAnclada rechaza precios inventados cuando no hay costos', () => {
