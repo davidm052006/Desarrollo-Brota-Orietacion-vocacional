@@ -150,9 +150,33 @@ const NEGACIONES = new RegExp([
 ].join('|'));
 
 /**
+ * Índices de los programas cuyo nombre queda más cerca de una cita.
+ * `antes` es el texto que la precede y `despues` el que la sigue (ya
+ * normalizados): se mide la distancia desde el final del nombre hasta la
+ * cita, o desde la cita hasta el inicio del nombre.
+ * @returns {Set<number>} vacío si ningún nombre aparece a los lados
+ */
+function masCercanos(antes, despues, programas) {
+  let mejor = Infinity;
+  let indices = new Set();
+  programas.forEach((p, i) => {
+    const nombre = normalizar(p.nombre);
+    const atras = antes.lastIndexOf(nombre);
+    const adelante = despues.indexOf(nombre);
+    const distancias = [
+      atras >= 0 ? antes.length - (atras + nombre.length) : Infinity,
+      adelante >= 0 ? adelante : Infinity,
+    ];
+    const d = Math.min(...distancias);
+    if (d < mejor) { mejor = d; indices = new Set([i]); } else if (d === mejor && d < Infinity) indices.add(i);
+  });
+  return indices;
+}
+
+/**
  * Revisa que la respuesta esté anclada a los programas recuperados:
  * - cita al menos un [n] y todos los [n] existen;
- * - la frase donde aparece cada [n] nombra ese programa.
+ * - cada [n] está pegado al nombre de ese programa (antes o después);
  * - no habla de precios si ningún programa trae costo;
  * - no niega los programas que sí recibió ("no hay programas…
  *   Sin embargo, [1]…"), cosa que llama3.2:3b hace a veces.
@@ -165,13 +189,21 @@ function respuestaAnclada(respuesta, programas) {
   // Habla de precio pero ningún programa trae costo: lo está inventando
   const sinCostos = programas.every((p) => p.costo_matricula == null);
   if (sinCostos && /gratis|gratuit|\$|costo|precio|matricula/.test(texto)) return false;
-  const frases = respuesta.split(/(?<=[.!?\n])\s+/);
+  // Frases: se corta en . ! ? y en cada salto de línea (las listas con
+  // viñetas no llevan punto y quedarían todas en una sola "frase").
+  const frases = respuesta.split(/(?<=[.!?])\s+|\n+/);
   let citas = 0;
   for (const frase of frases) {
-    for (const [, n] of frase.matchAll(/\[(\d+)\]/g)) {
+    // Trozos de la frase entre una cita y otra. El programa que cuenta para
+    // [n] es el nombre más cercano a la cita (justo antes o justo después),
+    // no cualquiera de la frase. Así "[1] Cocina… [2] Gastronomía…" con los
+    // números cruzados no pasa.
+    const trozos = frase.split(/\[\d+\]/).map(normalizar);
+    const numeros = [...frase.matchAll(/\[(\d+)\]/g)].map(([, n]) => Number(n));
+    for (const [i, n] of numeros.entries()) {
       citas += 1;
-      const programa = programas[Number(n) - 1];
-      if (!programa || !normalizar(frase).includes(normalizar(programa.nombre))) return false;
+      if (!programas[n - 1]) return false;
+      if (!masCercanos(trozos[i], trozos[i + 1], programas).has(n - 1)) return false;
     }
   }
   return citas > 0;

@@ -300,6 +300,28 @@ describe('preguntas que deben salir "mal"', () => {
     expect(respuestaAnclada('Mira Medicina en la Nacional [1].', [ENFERMERIA])).toBe(false); // otro programa
   });
 
+  test('respuestaAnclada rechaza listas con viñetas y números cruzados', () => {
+    // Caso real con "quiero estudiar cocina": el modelo reordenó la lista
+    const cocina = [
+      { ...ENFERMERIA, nombre: 'Profesional en Gastronomia y Cocina', institucion: 'CORPORACION COLEGIATURA COLOMBIANA' },
+      { ...ENFERMERIA, nombre: 'Tecnico Profesional en Cocina', institucion: 'UNITECNAR' },
+      { ...ENFERMERIA, nombre: 'Profesional Gastronomo', institucion: 'UNIVERSIDAD ECCI' },
+    ];
+    const cruzada = 'Te recomiendo:\n\n'
+      + '* [1] Tecnico Profesional en Cocina, UNITECNAR\n'
+      + '* [2] Profesional Gastronomo, UNIVERSIDAD ECCI\n'
+      + '* [3] Profesional en Gastronomia y Cocina, CORPORACION COLEGIATURA COLOMBIANA';
+    expect(respuestaAnclada(cruzada, cocina)).toBe(false);
+    const correcta = 'Te recomiendo:\n\n'
+      + '* [1] Profesional en Gastronomia y Cocina, CORPORACION COLEGIATURA COLOMBIANA\n'
+      + '* [2] Tecnico Profesional en Cocina, UNITECNAR\n'
+      + '* [3] Profesional Gastronomo, UNIVERSIDAD ECCI';
+    expect(respuestaAnclada(correcta, cocina)).toBe(true);
+    // Varias citas en una misma frase: cada una junto a su propio nombre
+    expect(respuestaAnclada('Mira Profesional Gastronomo [3] y Tecnico Profesional en Cocina [2].', cocina)).toBe(true);
+    expect(respuestaAnclada('Mira Profesional Gastronomo [2] y Tecnico Profesional en Cocina [3].', cocina)).toBe(false);
+  });
+
   test('respuestaAnclada rechaza precios inventados cuando no hay costos', () => {
     const sinCosto = { ...ENFERMERIA, costo_matricula: null };
     expect(respuestaAnclada('Para algo gratis, Auxiliar de Enfermería [1].', [sinCosto])).toBe(false);
