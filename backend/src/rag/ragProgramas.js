@@ -35,7 +35,11 @@ Respondes preguntas sobre programas académicos usando ÚNICAMENTE los programas
 - Describe cada programa solo con lo que dice su descripción: no agregues materias, habilidades ni detalles que no aparezcan ahí.
 - Presenta TODOS los programas de <programas>, uno por línea; no te saltes ninguno.
 - Si la pregunta pide una modalidad o una ciudad, menciónala en cada programa.
-- Cada vez que uses un programa, cita su número entre corchetes, por ejemplo [1]. El número es el de su línea "Cita:"; no lo cambies.
+- La modalidad (Presencial, Virtual, A distancia) es la forma de estudiar, no el tema del programa: escribe "modalidad virtual", nunca "sistemas virtuales" ni "enfoque virtual".
+- No cierres con una frase de resumen sobre los programas: termina después del último programa.
+- Cada vez que uses un programa, cita su número entre corchetes, por ejemplo [1]. El número es el de <programa numero="...">; no lo cambies.
+- No copies los campos de <programas> (Nombre:, Institución:, ...): redacta. Usa una línea por programa con este formato:
+  [1] Nombre del programa — Institución (Ciudad), modalidad ...: una frase con lo que dice su descripción.
 - Presenta los programas en el mismo orden en que vienen en <programas>: primero [1], luego [2], luego [3]. No los reordenes ni los renumeres.
 - Menciona cada programa por su nombre y su institución.
 - Responde en español, con un tono cercano y en máximo ${config.generador.maxPalabras} palabras.`;
@@ -83,9 +87,6 @@ function armarContexto(programas) {
   if (programas.length === 0) return '<programas>\n(ninguno coincide)\n</programas>';
   const bloques = programas.map((p, i) => {
     const campos = [
-      // La cita tal como debe escribirla el modelo: un modelo pequeño
-      // copia "[1]" mejor de lo que lo deduce del atributo numero="1"
-      `Cita: [${i + 1}]`,
       `Nombre: ${p.nombre}`,
       p.institucion && `Institución: ${p.institucion}${p.ciudad ? ` (${p.ciudad})` : ''}`,
       p.tipo && `Tipo: ${p.tipo}`,
