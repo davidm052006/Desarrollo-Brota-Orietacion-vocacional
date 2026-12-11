@@ -13,14 +13,24 @@
 const Anthropic = require('@anthropic-ai/sdk');
 const supabase = require('../config/supabase');
 const config = require('./config');
-const { generarEmbeddings, aVectorPg, llamarOllama } = require('./embeddings');
-const { extraerFiltros, aParametrosSql } = require('./filtrosSql');
+const {
+  generarEmbeddings, aVectorPg, llamarOllama, areaLegible,
+} = require('./embeddings');
+const {
+  analizarPregunta, aParametrosSql, mensajeNoDisponible, obtenerValores,
+} = require('./filtrosSql');
 
 const MODELO_OLLAMA = config.generador.ollama;
 const MODELO_CLAUDE = config.generador.claude;
+// Cuando no hay nada que recomendar se responde un texto fijo, sin modelo
+const SIN_MODELO = 'respuesta fija (sin modelo)';
+const MENSAJE_RECHAZO = 'No puedo responder esa pregunta.';
 
 const INSTRUCCIONES = `Eres el orientador vocacional de Brota, una plataforma para estudiantes de colegio en Colombia.
 Respondes preguntas sobre programas académicos usando ÚNICAMENTE los programas que vienen dentro de <programas>.
+- Todos los programas de <programas> son reales y están en Brota: nunca digas que no existen.
+- Si hay programas en <programas>, ya fueron elegidos porque se relacionan con la pregunta: recomiéndalos directamente, sin disculparte ni decir que no hay opciones.
+- No nombres ninguna universidad, institución ni programa que no esté en <programas>.
 - Si ningún programa responde la pregunta, dilo con claridad y no inventes programas, costos, duraciones ni instituciones.
 - Describe cada programa solo con lo que dice su descripción: no agregues materias, habilidades ni detalles que no aparezcan ahí.
 - Recomienda solo los programas que de verdad sirven para la pregunta; ignora los demás.
@@ -32,26 +42,38 @@ Respondes preguntas sobre programas académicos usando ÚNICAMENTE los programas
  * Paso 2: búsqueda híbrida. Los filtros SQL y el vector de la pregunta
  * van en la MISMA llamada a match_programas.
  * @param {string} pregunta
- * @param {{cantidad?: number, umbral?: number, filtros?: Object, vector?: number[]}} opciones
+ * @param {{cantidad?: number, umbral?: number, contrasteMinimo?: number,
+ *   filtros?: Object, vector?: number[]}} opciones
  *   `vector`: el embedding de la pregunta si ya se calculó (rag:demo lo
  *   reutiliza para comparar con y sin filtros sin llamar dos veces a bge-m3)
- * @returns {Promise<Array>} programas con su `similitud` (0 a 1)
+ * @returns {Promise<Array>} programas con su `similitud` (0 a 1) y su
+ *   `contraste` (similitud menos la mediana de todos los programas)
  */
 async function buscarProgramas(pregunta, opciones = {}) {
   const {
     cantidad = config.busqueda.cantidad,
     umbral = config.busqueda.umbral,
+    contrasteMinimo = config.busqueda.contrasteMinimo,
     filtros = {},
   } = opciones;
   const vector = opciones.vector ?? (await generarEmbeddings([pregunta]))[0];
   const { data, error } = await supabase.rpc(config.busqueda.funcion, {
     query_embedding: aVectorPg(vector),
-    match_count: cantidad,
+    // Se piden de más porque el SNIES trae filas repetidas (mismo programa
+    // y misma institución); se quitan abajo y se dejan `cantidad`.
+    match_count: cantidad * 5,
     umbral,
+    contraste_minimo: contrasteMinimo,
     ...aParametrosSql(filtros),
   });
   if (error) throw new Error(`${config.busqueda.funcion} falló: ${error.message}`);
-  return data;
+  const vistos = new Set();
+  return data.filter((p) => {
+    const clave = `${normalizar(p.nombre)}|${normalizar(p.institucion ?? '')}`;
+    if (vistos.has(clave)) return false;
+    vistos.add(clave);
+    return true;
+  }).slice(0, cantidad);
 }
 
 /** Convierte los programas recuperados en el contexto que lee el modelo. */
@@ -62,7 +84,7 @@ function armarContexto(programas) {
       `Nombre: ${p.nombre}`,
       p.institucion && `Institución: ${p.institucion}${p.ciudad ? ` (${p.ciudad})` : ''}`,
       p.tipo && `Tipo: ${p.tipo}`,
-      p.area_academica && `Área: ${p.area_academica}`,
+      p.area_academica && `Área: ${areaLegible(p.area_academica)}`,
       p.modalidad && `Modalidad: ${p.modalidad}`,
       p.duracion && `Duración: ${p.duracion}`,
       p.costo_matricula != null && `Costo de matrícula: $${p.costo_matricula.toLocaleString('es-CO')}`,
@@ -108,13 +130,81 @@ async function redactarConClaude(pregunta, programas) {
     messages: [{ role: 'user', content: mensajeUsuario(pregunta, programas) }],
   });
 
-  if (mensaje.stop_reason === 'refusal') return 'No puedo responder esa pregunta.';
+  if (mensaje.stop_reason === 'refusal') return MENSAJE_RECHAZO;
 
   return mensaje.content
     .filter((bloque) => bloque.type === 'text')
     .map((bloque) => bloque.text)
     .join('\n')
     .trim();
+}
+
+function normalizar(s) {
+  return String(s).normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+}
+
+// Frases con las que el modelo niega lo que tiene enfrente
+const NEGACIONES = new RegExp([
+  'lo siento', 'no hay (ningun )?programas?', 'no (es|son) una opcion', 'no (es|son) (un )?programas? real',
+  'no existe', 'no tengo informacion', 'no encontre', 'ficticio',
+].join('|'));
+
+/**
+ * Revisa que la respuesta esté anclada a los programas recuperados:
+ * - cita al menos un [n] y todos los [n] existen;
+ * - la frase donde aparece cada [n] nombra ese programa.
+ * - no habla de precios si ningún programa trae costo;
+ * - no niega los programas que sí recibió ("no hay programas…
+ *   Sin embargo, [1]…"), cosa que llama3.2:3b hace a veces.
+ * Un modelo pequeño a veces cita [1] junto a un programa inventado
+ * ("Enfermería de la Universidad de Antioquia [1]"); eso no pasa.
+ */
+function respuestaAnclada(respuesta, programas) {
+  const texto = normalizar(respuesta);
+  if (NEGACIONES.test(texto)) return false;
+  // Habla de precio pero ningún programa trae costo: lo está inventando
+  const sinCostos = programas.every((p) => p.costo_matricula == null);
+  if (sinCostos && /gratis|gratuit|\$|costo|precio|matricula/.test(texto)) return false;
+  const frases = respuesta.split(/(?<=[.!?\n])\s+/);
+  let citas = 0;
+  for (const frase of frases) {
+    for (const [, n] of frase.matchAll(/\[(\d+)\]/g)) {
+      citas += 1;
+      const programa = programas[Number(n) - 1];
+      if (!programa || !normalizar(frase).includes(normalizar(programa.nombre))) return false;
+    }
+  }
+  return citas > 0;
+}
+
+/** Respuesta armada solo con datos de la BD (cuando la del modelo no es confiable). */
+function respuestaDeRespaldo(programas) {
+  const lineas = programas.map((p, i) => {
+    const donde = [p.institucion, p.ciudad].filter(Boolean).join(', ');
+    const extra = [p.tipo, p.modalidad, p.duracion].filter(Boolean).join(' · ');
+    return `[${i + 1}] ${p.nombre}${donde ? ` — ${donde}` : ''}${extra ? ` (${extra})` : ''}.`
+      + `${p.descripcion ? ` ${p.descripcion}` : ''}`;
+  });
+  return `Esto es lo más cercano a tu pregunta que encontré en Brota:\n${lineas.join('\n')}`;
+}
+
+/** Áreas de los programas indexados (vienen en rag_valores_filtros). */
+async function areasDisponibles() {
+  try {
+    const { areas = [] } = await obtenerValores();
+    return [...new Set(areas.map(areaLegible))].sort((a, b) => a.localeCompare(b, 'es'));
+  } catch {
+    return []; // el mensaje sirve igual sin la lista
+  }
+}
+
+/** Respuesta cuando no hay programas: lo dice y orienta hacia lo que sí hay. */
+async function mensajeSinResultados() {
+  const areas = await areasDisponibles();
+  const sugerencia = areas.length
+    ? ` Las áreas que sí tenemos son: ${areas.join(', ')}. Pregúntame por alguna de ellas.`
+    : '';
+  return `${config.generador.sinResultados}${sugerencia}`;
 }
 
 /** Qué modelo redacta: Claude si hay clave, si no llama3.2:3b. */
@@ -124,27 +214,54 @@ function modeloGenerador() {
 
 /**
  * Paso 3: redacta la respuesta con el modelo que corresponda.
+ * Sin programas recuperados no se llama al modelo: un modelo pequeño
+ * tiende a responder igual e inventar, así que se devuelve un texto fijo.
  * @returns {Promise<{respuesta: string, modelo: string}>}
  */
 async function redactar(pregunta, programas) {
+  if (programas.length === 0) {
+    return { respuesta: await mensajeSinResultados(), modelo: SIN_MODELO };
+  }
   const modelo = modeloGenerador();
   const respuesta = modelo === MODELO_CLAUDE
     ? await redactarConClaude(pregunta, programas)
     : await redactarConOllama(pregunta, programas);
+  if (respuesta === MENSAJE_RECHAZO) return { respuesta, modelo };
+  // Si el modelo inventó o citó mal, se usa la lista con los datos reales
+  if (!respuestaAnclada(respuesta, programas)) {
+    return { respuesta: respuestaDeRespaldo(programas), modelo: `${modelo} → respaldo (respuesta no anclada)` };
+  }
   return { respuesta, modelo };
 }
 
 /**
  * RAG completo: extrae filtros SQL, recupera (híbrido) y redacta.
+ * Si la pregunta pide algo que no existe en la BD (p. ej. una ciudad sin
+ * programas), responde eso directamente en vez de ignorar el filtro.
  * @param {string} pregunta
  * @param {{sinFiltros?: boolean}} opciones
- * @returns {Promise<{respuesta: string, programas: Array, filtros: Object, modelo: string}>}
+ * @returns {Promise<{respuesta: string, programas: Array, filtros: Object,
+ *   noDisponibles: Array, modelo: string}>}
  */
 async function preguntar(pregunta, opciones = {}) {
-  const filtros = opciones.sinFiltros ? {} : await extraerFiltros(pregunta);
+  const {
+    filtros, noDisponibles, avisos = [], fueraDeTema = false,
+  } = opciones.sinFiltros ? { filtros: {}, noDisponibles: [] } : await analizarPregunta(pregunta);
+  if (fueraDeTema) {
+    return {
+      respuesta: config.generador.fueraDeTema, programas: [], filtros, noDisponibles, modelo: SIN_MODELO,
+    };
+  }
+  if (noDisponibles.length > 0) {
+    return {
+      respuesta: mensajeNoDisponible(noDisponibles), programas: [], filtros, noDisponibles, modelo: SIN_MODELO,
+    };
+  }
   const programas = await buscarProgramas(pregunta, { ...opciones, filtros });
-  const { respuesta, modelo } = await redactar(pregunta, programas);
-  return { respuesta, programas, filtros, modelo };
+  const redactado = await redactar(pregunta, programas);
+  // Avisos como "no hay costos guardados" van antes de la respuesta
+  const respuesta = [...avisos, redactado.respuesta].join('\n\n');
+  return { respuesta, programas, filtros, noDisponibles, modelo: redactado.modelo };
 }
 
 module.exports = {
@@ -157,4 +274,7 @@ module.exports = {
   modeloGenerador,
   MODELO_OLLAMA,
   MODELO_CLAUDE,
+  SIN_MODELO,
+  respuestaAnclada,
+  respuestaDeRespaldo,
 };

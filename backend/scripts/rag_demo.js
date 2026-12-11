@@ -21,7 +21,7 @@ const supabase = require('../src/config/supabase');
 const config = require('../src/rag/config');
 const { generarEmbeddings } = require('../src/rag/embeddings');
 const {
-  extraerFiltros, obtenerValores, aParametrosSql, describirFiltros,
+  analizarPregunta, obtenerValores, aParametrosSql, describirFiltros, mensajeNoDisponible,
 } = require('../src/rag/filtrosSql');
 const {
   buscarProgramas, mensajeUsuario, redactar, INSTRUCCIONES,
@@ -71,7 +71,7 @@ function imprimirProgramas(programas) {
   programas.forEach((p, i) => {
     const donde = [p.institucion, p.ciudad].filter(Boolean).join(', ');
     const costo = p.costo_matricula != null ? `$${p.costo_matricula.toLocaleString('es-CO')}` : 's/d';
-    console.log(`    [${i + 1}] ${barra(p.similitud)} ${p.similitud.toFixed(2)}  ${p.nombre}`);
+    console.log(`    [${i + 1}] ${barra(p.similitud)} ${p.similitud.toFixed(2)} (contraste +${p.contraste.toFixed(2)})  ${p.nombre}`);
     console.log(`        ${donde} · ${p.modalidad ?? ''} · ${p.tipo ?? ''} · ${costo}`);
   });
 }
@@ -84,10 +84,15 @@ async function main() {
   titulo(0, 'Lo que ya está indexado (se hizo antes con pnpm rag:indexar)');
   const local = /127\.0\.0\.1|localhost/.test(process.env.SUPABASE_URL ?? '');
   nota(`Base de datos: ${local ? 'Supabase LOCAL (Docker)' : 'Supabase en la NUBE (¡ojo: es la del equipo!)'}`);
-  const { count, error } = await supabase
+  const { count, error, status } = await supabase
     .from('programas_embeddings')
     .select('programa_id', { count: 'exact', head: true });
-  if (error) throw new Error(`Leyendo programas_embeddings: ${error.message}`);
+  if (error) {
+    const detalle = error.message || `HTTP ${status || 'sin respuesta'}`;
+    throw new Error(`Leyendo programas_embeddings: ${detalle}.\n`
+      + '  Si acabas de encender Supabase, espera unos segundos y vuelve a intentar.\n'
+      + '  Si sigue, revisa que Docker esté abierto y que SUPABASE_URL apunte a la base local.');
+  }
   nota(`programas_embeddings tiene ${count} programas, cada uno con un vector de ${config.embeddings.dimensiones} números.`);
   if (!count) throw new Error('No hay programas indexados. Corre primero: pnpm rag:indexar');
   nota('Ese vector se calculó a partir del texto del programa (nombre, tipo, área, modalidad, ciudad, descripción...).');
@@ -109,10 +114,17 @@ async function main() {
   for (const [clave, lista] of Object.entries(valores)) {
     if (Array.isArray(lista)) console.log(`      ${clave}: ${lista.join(', ')}`);
   }
-  const filtros = await medir('1b. Filtros (llama3.2:3b)', () => extraerFiltros(pregunta));
+  const { filtros, noDisponibles } = await medir('1b. Filtros (llama3.2:3b)', () => analizarPregunta(pregunta));
   nota(`JSON validado: ${JSON.stringify(filtros)}`);
   nota(`Parte WHERE:   ${describirFiltros(filtros)}`);
   nota('La IA NO escribe SQL: solo elige valores, y se pasan como parámetros.');
+  if (noDisponibles.length > 0) {
+    nota('La pregunta pide algo que NO existe en la BD:');
+    noDisponibles.forEach((f) => console.log(`      ${f.filtro} = "${f.pedido}" (no está en la lista)`));
+    nota('En vez de quitar el filtro y recomendar otra cosa, se responde eso y se para aquí.');
+    console.log(`\n  Respuesta (fija, sin modelo):\n\n    ${mensajeNoDisponible(noDisponibles)}\n`);
+    return;
+  }
   await pausa();
 
   // ---- PASO 2: recuperar (búsqueda híbrida) --------------------------------
@@ -121,13 +133,17 @@ async function main() {
     query_embedding: `[${vector.length} números]`,
     match_count: config.busqueda.cantidad,
     umbral: config.busqueda.umbral,
+    contraste_minimo: config.busqueda.contrasteMinimo,
     ...aParametrosSql(filtros),
   };
   nota(`supabase.rpc('${config.busqueda.funcion}', ${JSON.stringify(parametros)})`);
   nota('Dentro de la función: WHERE con los filtros  +  ORDER BY distancia coseno (<=>)  +  LIMIT top-k');
+  nota('contraste = similitud del programa − mediana de TODOS los programas con esta pregunta.');
+  nota('Una pregunta sin relación se parece "un poco" a todos: ninguno se despega y no pasa nada.');
   const programas = await medir('2. Búsqueda híbrida (SQL)', () => buscarProgramas(pregunta, { filtros, vector }));
   console.log('\n  Con filtros (HÍBRIDO) — esto es lo que lee el modelo:');
   imprimirProgramas(programas);
+  nota(`Solo pasan los que tienen similitud ≥ ${config.busqueda.umbral} Y contraste ≥ ${config.busqueda.contrasteMinimo} (config.js).`);
 
   if (Object.keys(filtros).length > 0) {
     const soloEmbeddings = await buscarProgramas(pregunta, { vector });
@@ -153,7 +169,8 @@ async function main() {
   const { respuesta, modelo } = await medir('3. Redactar', () => redactar(pregunta, programas));
   console.log(`\n  Respuesta (${modelo}):\n`);
   console.log(respuesta.split('\n').map((l) => `    ${l}`).join('\n'));
-  nota('Los [1], [2], [3] señalan de qué programa recuperado sale cada dato.');
+  if (programas.length === 0) nota('No había programas: se respondió un texto fijo para que el modelo no invente.');
+  else nota('Los [1], [2], [3] señalan de qué programa recuperado sale cada dato.');
 
   // ---- Resumen -----------------------------------------------------------------
   titulo('✓', 'Resumen de tiempos');

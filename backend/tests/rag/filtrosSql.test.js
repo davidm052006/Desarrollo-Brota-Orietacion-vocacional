@@ -11,7 +11,7 @@ jest.mock('../../src/rag/embeddings', () => ({
 }));
 
 const {
-  extraerFiltros, validarFiltros, filtrosPorPalabras, esquemaFiltros,
+  analizarPregunta, extraerFiltros, validarFiltros, filtrosNoDisponibles, respaldadoPorPregunta, filtrosPorPalabras, esquemaFiltros,
   aParametrosSql, describirFiltros, limpiarCache,
 } = require('../../src/rag/filtrosSql');
 
@@ -61,9 +61,48 @@ describe('filtrosPorPalabras (reglas fijas)', () => {
 describe('esquemaFiltros', () => {
   test('obliga al modelo a elegir valores de la BD o null', () => {
     const esquema = esquemaFiltros(VALORES);
-    expect(esquema.required).toEqual(['modalidad', 'tipo', 'ciudad', 'costo_maximo']);
-    expect(esquema.properties.ciudad.enum).toEqual(['Bogotá', 'Medellín', null]);
+    expect(esquema.required).toEqual(['modalidad', 'tipo', 'ciudad', 'costo_maximo', 'sobre_estudios']);
+    expect(esquema.properties.sobre_estudios).toEqual({ type: 'boolean' });
+    expect(esquema.properties.modalidad.enum).toEqual(['A distancia', 'Presencial', 'Virtual', null]);
     expect(esquema.properties.costo_maximo).toEqual({ type: ['integer', 'null'] });
+  });
+
+  test('la ciudad es texto libre para poder avisar si no existe', () => {
+    expect(esquemaFiltros(VALORES).properties.ciudad).toEqual({ type: ['string', 'null'] });
+  });
+});
+
+describe('respaldadoPorPregunta (el modelo no agrega filtros que nadie pidió)', () => {
+  test('acepta el valor o un sinónimo escrito en la pregunta', () => {
+    expect(respaldadoPorPregunta('modalidad', 'Virtual', 'algo desde mi casa')).toBe(true);
+    expect(respaldadoPorPregunta('modalidad', 'Virtual', 'programas virtuales')).toBe(true);
+    expect(respaldadoPorPregunta('tipo', 'Pregrado', 'quiero ir a la universidad')).toBe(true);
+  });
+
+  test('rechaza un valor deducido del tema', () => {
+    expect(respaldadoPorPregunta('modalidad', 'Virtual', 'técnicos gratis para trabajar en el campo')).toBe(false);
+    expect(respaldadoPorPregunta('ciudad', 'Bogotá', 'quiero cuidar enfermos')).toBe(false);
+  });
+
+  test('el costo solo vale si la pregunta habla de dinero', () => {
+    expect(respaldadoPorPregunta('costo_maximo', 0, 'algo gratis')).toBe(true);
+    expect(respaldadoPorPregunta('costo_maximo', 2000000, 'menos de 2 millones')).toBe(true);
+    expect(respaldadoPorPregunta('costo_maximo', 0, 'quiero cuidar enfermos')).toBe(false);
+  });
+});
+
+describe('filtrosNoDisponibles', () => {
+  test('detecta una ciudad pedida que no está en la BD', () => {
+    expect(filtrosNoDisponibles({ ciudad: 'Cali' }, VALORES, 'medicina en Cali'))
+      .toEqual([{ filtro: 'ciudad', pedido: 'Cali', disponibles: ['Bogotá', 'Medellín'] }]);
+  });
+
+  test('ignora una ciudad que el modelo se inventó (no está en la pregunta)', () => {
+    expect(filtrosNoDisponibles({ ciudad: 'Cali' }, VALORES, 'quiero estudiar medicina')).toEqual([]);
+  });
+
+  test('no avisa si la ciudad sí existe', () => {
+    expect(filtrosNoDisponibles({ ciudad: 'medellin' }, VALORES, 'algo en Medellín')).toEqual([]);
   });
 });
 
@@ -81,6 +120,71 @@ describe('extraerFiltros', () => {
     expect(cuerpo.model).toBe('llama3.2:3b');
     expect(cuerpo.format.type).toBe('object');
     expect(cuerpo.messages[1]).toEqual({ role: 'user', content: 'algo gratis desde mi casa en Bogotá' });
+  });
+
+  test('analizarPregunta separa los filtros válidos de lo que no existe', async () => {
+    mockOllama.mockResolvedValue({
+      message: { content: JSON.stringify({ modalidad: 'Presencial', tipo: null, ciudad: 'Cali', costo_maximo: null }) },
+    });
+
+    expect(await analizarPregunta('medicina presencial en Cali')).toEqual({
+      filtros: { modalidad: 'Presencial' },
+      noDisponibles: [{ filtro: 'ciudad', pedido: 'Cali', disponibles: ['Bogotá', 'Medellín'] }],
+      avisos: [],
+      fueraDeTema: false,
+    });
+  });
+
+  test('descarta una ciudad que el modelo dedujo del tema y la pregunta no nombra', async () => {
+    mockOllama.mockResolvedValue({
+      message: { content: JSON.stringify({ modalidad: null, tipo: null, ciudad: 'Bogotá', costo_maximo: null }) },
+    });
+
+    expect(await analizarPregunta('quiero cuidar enfermos')).toEqual({
+      filtros: {}, noDisponibles: [], avisos: [], fueraDeTema: false,
+    });
+  });
+
+  test('datos reales: "Bogotá" encuentra "Bogotá D.C." y "técnicos" el tipo Técnica', async () => {
+    mockRpc.mockResolvedValue({
+      data: { modalidad: ['Presencial', 'Virtual'], tipo: ['Técnica', 'Tecnológica', 'Universidad'],
+        ciudad: ['Bogotá D.C.', 'Medellín'], hay_costos: false },
+      error: null,
+    });
+    mockOllama.mockResolvedValue({
+      message: { content: JSON.stringify({ modalidad: null, tipo: null, ciudad: 'Bogotá', costo_maximo: null }) },
+    });
+
+    expect(await analizarPregunta('programas técnicos en Bogotá')).toEqual({
+      filtros: { tipo: 'Técnica', ciudad: 'Bogotá D.C.' }, noDisponibles: [], avisos: [], fueraDeTema: false,
+    });
+  });
+
+  test('marca como fuera de tema lo que no es para elegir qué estudiar', async () => {
+    mockOllama.mockResolvedValue({
+      message: { content: JSON.stringify({ modalidad: null, tipo: null, ciudad: null, costo_maximo: null, sobre_estudios: false }) },
+    });
+    expect((await analizarPregunta('qué hora es')).fueraDeTema).toBe(true);
+  });
+
+  test('si la BD no tiene costos, quita el filtro de precio y avisa', async () => {
+    mockRpc.mockResolvedValue({ data: { ...VALORES, hay_costos: false }, error: null });
+    mockOllama.mockResolvedValue({
+      message: { content: JSON.stringify({ modalidad: null, tipo: null, ciudad: null, costo_maximo: 0 }) },
+    });
+
+    const { filtros, avisos } = await analizarPregunta('algo gratis de salud');
+    expect(filtros).toEqual({});
+    expect(avisos).toEqual(['Todavía no tenemos los costos de matrícula guardados, así que no puedo filtrar por precio.']);
+  });
+
+  test('descarta la modalidad que el modelo agregó sin que la pregunta la pida', async () => {
+    mockOllama.mockResolvedValue({
+      message: { content: JSON.stringify({ modalidad: 'Virtual', tipo: 'Técnico', ciudad: 'Medellín', costo_maximo: 0 }) },
+    });
+
+    expect(await extraerFiltros('programas técnicos gratis en Medellín para trabajar en el campo'))
+      .toEqual({ tipo: 'Técnico', ciudad: 'Medellín', costo_maximo: 0 });
   });
 
   test('si el modelo no devuelve JSON, quedan solo las reglas fijas', async () => {

@@ -10,6 +10,7 @@
 // ============================================================
 require('dotenv').config();
 const supabase = require('../src/config/supabase');
+const config = require('../src/rag/config');
 const { MODELO, generarEmbeddings, aVectorPg, textoPrograma } = require('../src/rag/embeddings');
 
 const TAMANO_PAGINA = 1000; // filas por consulta (límite de PostgREST)
@@ -27,15 +28,31 @@ async function traerTodo(tabla, columnas, filtro = (q) => q) {
   }
 }
 
+/**
+ * Guarda un lote con reintentos: con miles de programas, Supabase local a
+ * veces corta la conexión un momento ("Database connection error").
+ */
+async function guardarLote(filas, intentos = 4) {
+  for (let intento = 1; ; intento += 1) {
+    const { error, status } = await supabase.from('programas_embeddings').upsert(filas);
+    if (!error) return;
+    const detalle = error.message || `HTTP ${status || 'sin respuesta'}`;
+    if (intento >= intentos) throw new Error(`Guardando embeddings: ${detalle}`);
+    console.log(`  (reintento ${intento}/${intentos - 1}: ${detalle})`);
+    await new Promise((r) => setTimeout(r, 2000 * intento));
+  }
+}
+
 async function main() {
   const recalcularTodo = process.argv.includes('--todo');
   const t0 = Date.now();
 
-  const programas = await traerTodo(
+  const { excluirTipos } = config.indexar;
+  const programas = (await traerTodo(
     'programas',
     'id, nombre, tipo, area_academica, duracion, modalidad, descripcion, requisitos, instituciones(nombre, ciudad)',
     (q) => q.eq('activo', true),
-  );
+  )).filter((p) => !excluirTipos.includes(p.tipo)); // p. ej. sin posgrados
   const existentes = await traerTodo('programas_embeddings', 'programa_id, contenido, modelo');
   const indexados = new Map(existentes.map((e) => [e.programa_id, e]));
 
@@ -46,7 +63,16 @@ async function main() {
       return recalcularTodo || !previo || previo.contenido !== contenido || previo.modelo !== MODELO;
     });
 
-  console.log(`Programas activos: ${programas.length} · ya al día: ${programas.length - pendientes.length} · por indexar: ${pendientes.length}`);
+  // Quitar embeddings de programas que ya no se indexan (posgrados, inactivos)
+  const vigentes = new Set(programas.map((p) => p.id));
+  const sobrantes = existentes.map((e) => e.programa_id).filter((id) => !vigentes.has(id));
+  for (let i = 0; i < sobrantes.length; i += 200) {
+    const { error } = await supabase.from('programas_embeddings').delete().in('programa_id', sobrantes.slice(i, i + 200));
+    if (error) throw new Error(`Borrando embeddings sobrantes: ${error.message}`);
+  }
+  if (sobrantes.length) console.log(`Embeddings quitados (programas que ya no se indexan): ${sobrantes.length}`);
+
+  console.log(`Programas a indexar (sin ${excluirTipos.join(', ')}): ${programas.length} · ya al día: ${programas.length - pendientes.length} · por indexar: ${pendientes.length}`);
   if (pendientes.length > 0) console.log(`Cargando modelo ${MODELO} (la primera vez se descarga)...`);
 
   for (let i = 0; i < pendientes.length; i += TAMANO_LOTE) {
@@ -59,8 +85,7 @@ async function main() {
       modelo: MODELO,
       updated_at: new Date().toISOString(),
     }));
-    const { error } = await supabase.from('programas_embeddings').upsert(filas);
-    if (error) throw new Error(`Guardando embeddings: ${error.message}`);
+    await guardarLote(filas);
     console.log(`  ${Math.min(i + TAMANO_LOTE, pendientes.length)}/${pendientes.length}`);
   }
 

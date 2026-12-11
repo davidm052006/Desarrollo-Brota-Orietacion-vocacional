@@ -14,10 +14,12 @@ jest.mock('../../src/rag/embeddings', () => ({
   llamarOllama: (...args) => mockOllama(...args),
 }));
 
-const mockExtraer = jest.fn();
+const mockAnalizar = jest.fn();
+const mockValores = jest.fn();
 jest.mock('../../src/rag/filtrosSql', () => ({
   ...jest.requireActual('../../src/rag/filtrosSql'),
-  extraerFiltros: (...args) => mockExtraer(...args),
+  analizarPregunta: (...args) => mockAnalizar(...args),
+  obtenerValores: (...args) => mockValores(...args),
 }));
 
 const mockCreate = jest.fn();
@@ -29,7 +31,7 @@ jest.mock('@anthropic-ai/sdk', () => {
 const embeddingsReal = jest.requireActual('../../src/rag/embeddings');
 const {
   buscarProgramas, armarContexto, mensajeUsuario, redactar, preguntar, modeloGenerador,
-  MODELO_OLLAMA, MODELO_CLAUDE,
+  MODELO_OLLAMA, MODELO_CLAUDE, SIN_MODELO, respuestaAnclada,
 } = require('../../src/rag/ragProgramas');
 
 const ENFERMERIA = {
@@ -45,6 +47,7 @@ const ENFERMERIA = {
   institucion: 'Centro Técnico Demo',
   ciudad: 'Medellín',
   similitud: 0.61,
+  contraste: 0.15,
 };
 
 const claveOriginal = process.env.ANTHROPIC_API_KEY;
@@ -54,8 +57,10 @@ beforeEach(() => {
   mockRpc.mockReset();
   mockGenerar.mockReset().mockResolvedValue([[0.1, 0.2, 0.3]]);
   mockOllama.mockReset();
-  mockExtraer.mockReset().mockResolvedValue({});
+  mockAnalizar.mockReset().mockResolvedValue({ filtros: {}, noDisponibles: [] });
   mockCreate.mockReset();
+  // Áreas como las guarda la sincronización: se muestran legibles
+  mockValores.mockReset().mockResolvedValue({ areas: ['salud', 'ambiental'] });
 });
 
 afterAll(() => {
@@ -126,8 +131,9 @@ describe('buscarProgramas (recuperar)', () => {
     expect(mockGenerar).toHaveBeenCalledWith(['quiero cuidar enfermos']);
     expect(mockRpc).toHaveBeenCalledWith('match_programas', {
       query_embedding: '[0.1,0.2,0.3]',
-      match_count: 3,
-      umbral: 0.3,
+      match_count: 15,
+      umbral: 0.35,
+      contraste_minimo: 0.08,
     });
     expect(programas).toEqual([ENFERMERIA]);
   });
@@ -142,8 +148,9 @@ describe('buscarProgramas (recuperar)', () => {
     expect(mockRpc).toHaveBeenCalledTimes(1);
     expect(mockRpc).toHaveBeenCalledWith('match_programas', {
       query_embedding: '[0.1,0.2,0.3]',
-      match_count: 3,
-      umbral: 0.3,
+      match_count: 15,
+      umbral: 0.35,
+      contraste_minimo: 0.08,
       filtro_modalidad: 'Virtual',
       filtro_ciudad: 'Medellín',
       costo_maximo: 0,
@@ -184,13 +191,13 @@ describe('armarContexto', () => {
 
 describe('preguntar (generar)', () => {
   test('extrae los filtros SQL de la pregunta y los usa en la búsqueda', async () => {
-    mockExtraer.mockResolvedValue({ tipo: 'Técnico', ciudad: 'Medellín' });
+    mockAnalizar.mockResolvedValue({ filtros: { tipo: 'Técnico', ciudad: 'Medellín' }, noDisponibles: [] });
     mockRpc.mockResolvedValue({ data: [ENFERMERIA], error: null });
     mockOllama.mockResolvedValue({ message: { content: 'Te sirve [1].' } });
 
     const { filtros } = await preguntar('programas técnicos en Medellín');
 
-    expect(mockExtraer).toHaveBeenCalledWith('programas técnicos en Medellín');
+    expect(mockAnalizar).toHaveBeenCalledWith('programas técnicos en Medellín');
     expect(filtros).toEqual({ tipo: 'Técnico', ciudad: 'Medellín' });
     expect(mockRpc.mock.calls[0][1]).toMatchObject({ filtro_tipo: 'Técnico', filtro_ciudad: 'Medellín' });
   });
@@ -201,7 +208,7 @@ describe('preguntar (generar)', () => {
 
     const { filtros } = await preguntar('algo', { sinFiltros: true });
 
-    expect(mockExtraer).not.toHaveBeenCalled();
+    expect(mockAnalizar).not.toHaveBeenCalled();
     expect(filtros).toEqual({});
   });
 
@@ -247,7 +254,7 @@ describe('preguntar (generar)', () => {
 
   test('si Claude rechaza, devuelve un mensaje fijo', async () => {
     process.env.ANTHROPIC_API_KEY = 'clave-de-prueba';
-    mockRpc.mockResolvedValue({ data: [], error: null });
+    mockRpc.mockResolvedValue({ data: [ENFERMERIA], error: null });
     mockCreate.mockResolvedValue({ stop_reason: 'refusal', content: [] });
 
     const { respuesta } = await preguntar('algo');
@@ -255,15 +262,111 @@ describe('preguntar (generar)', () => {
   });
 });
 
+describe('preguntas que deben salir "mal"', () => {
+  test('sin programas recuperados no llama a ningún modelo: responde un texto fijo', async () => {
+    process.env.ANTHROPIC_API_KEY = 'clave-de-prueba';
+    mockRpc.mockResolvedValue({ data: [], error: null });
+
+    const { respuesta, programas, modelo } = await preguntar('qué hora es');
+
+    expect(programas).toEqual([]);
+    expect(modelo).toBe(SIN_MODELO);
+    expect(respuesta).toBe('Por ahora no tenemos programas de eso guardados en Brota, así que no te puedo '
+      + 'recomendar uno. Las áreas que sí tenemos son: Ambiente, agro, veterinaria e ingenierías de la tierra, Salud. '
+      + 'Pregúntame por alguna de ellas.');
+    expect(mockOllama).not.toHaveBeenCalled();
+    expect(mockCreate).not.toHaveBeenCalled();
+  });
+
+  test('si el modelo inventa un programa junto a la cita, usa la lista con datos reales', async () => {
+    mockRpc.mockResolvedValue({ data: [ENFERMERIA], error: null });
+    mockOllama.mockResolvedValue({
+      message: {
+        content: 'Auxiliar de Enfermería no es una opción real. Te recomiendo Enfermería de la Universidad de Antioquia [1].',
+      },
+    });
+
+    const { respuesta, modelo } = await preguntar('quiero cuidar enfermos');
+
+    expect(modelo).toBe(`${MODELO_OLLAMA} → respaldo (respuesta no anclada)`);
+    expect(respuesta).toContain('[1] Auxiliar de Enfermería — Centro Técnico Demo, Medellín');
+    expect(respuesta).not.toContain('Antioquia');
+  });
+
+  test('respuestaAnclada exige citas válidas junto al nombre del programa', () => {
+    expect(respuestaAnclada('Te sirve Auxiliar de Enfermería [1].', [ENFERMERIA])).toBe(true);
+    expect(respuestaAnclada('Te sirve Auxiliar de Enfermería.', [ENFERMERIA])).toBe(false); // sin cita
+    expect(respuestaAnclada('Mira Auxiliar de Enfermería [2].', [ENFERMERIA])).toBe(false); // [2] no existe
+    expect(respuestaAnclada('Mira Medicina en la Nacional [1].', [ENFERMERIA])).toBe(false); // otro programa
+  });
+
+  test('respuestaAnclada rechaza precios inventados cuando no hay costos', () => {
+    const sinCosto = { ...ENFERMERIA, costo_matricula: null };
+    expect(respuestaAnclada('Para algo gratis, Auxiliar de Enfermería [1].', [sinCosto])).toBe(false);
+    expect(respuestaAnclada('Te sirve Auxiliar de Enfermería [1].', [sinCosto])).toBe(true);
+  });
+
+  test('buscarProgramas quita filas repetidas (mismo programa e institución)', async () => {
+    const otraSede = { ...ENFERMERIA, id: 'p2', institucion: 'Otra Institución' };
+    mockRpc.mockResolvedValue({ data: [ENFERMERIA, { ...ENFERMERIA, id: 'p1b' }, otraSede], error: null });
+
+    expect((await buscarProgramas('enfermería')).map((p) => p.id)).toEqual(['p1', 'p2']);
+  });
+
+  test('respuestaAnclada rechaza respuestas que niegan los programas recibidos', () => {
+    expect(respuestaAnclada(
+      'Lo siento, pero no hay programas que se ajusten. Sin embargo, Auxiliar de Enfermería [1] te sirve.', [ENFERMERIA],
+    )).toBe(false);
+    expect(respuestaAnclada(
+      'Auxiliar de Enfermería no es una opción en Brota. Sin embargo, Auxiliar de Enfermería [1] podría servirte.', [ENFERMERIA],
+    )).toBe(false);
+  });
+
+  test('si no puede leer las áreas, responde igual sin la lista', async () => {
+    mockRpc.mockResolvedValue({ data: [], error: null });
+    mockValores.mockRejectedValue(new Error('sin permiso'));
+
+    const { respuesta } = await preguntar('quiero estudiar veterinaria');
+    expect(respuesta).toBe('Por ahora no tenemos programas de eso guardados en Brota, así que no te puedo recomendar uno.');
+  });
+
+  test('pregunta fuera de tema: no busca y explica para qué sirve', async () => {
+    mockAnalizar.mockResolvedValue({ filtros: {}, noDisponibles: [], avisos: [], fueraDeTema: true });
+
+    const { respuesta, programas, modelo } = await preguntar('recomiéndame una película');
+
+    expect(respuesta).toMatch(/^Soy el orientador de Brota/);
+    expect(programas).toEqual([]);
+    expect(modelo).toBe(SIN_MODELO);
+    expect(mockRpc).not.toHaveBeenCalled();
+    expect(mockOllama).not.toHaveBeenCalled();
+  });
+
+  test('si pide una ciudad que no existe, lo dice y no busca en otras ciudades', async () => {
+    mockAnalizar.mockResolvedValue({
+      filtros: { modalidad: 'Presencial' },
+      noDisponibles: [{ filtro: 'ciudad', pedido: 'Cali', disponibles: ['Bogotá', 'Medellín'] }],
+    });
+
+    const { respuesta, programas, modelo } = await preguntar('medicina presencial en Cali');
+
+    expect(respuesta).toBe('No hay programas con ciudad "Cali" en Brota. Por ahora hay en: Bogotá, Medellín.');
+    expect(programas).toEqual([]);
+    expect(modelo).toBe(SIN_MODELO);
+    expect(mockRpc).not.toHaveBeenCalled();
+    expect(mockOllama).not.toHaveBeenCalled();
+  });
+});
+
 describe('redactar (paso 3 por separado, lo usa rag:demo)', () => {
   test('redacta sin volver a buscar ni extraer filtros', async () => {
-    mockOllama.mockResolvedValue({ message: { content: 'Te sirve [1].' } });
+    mockOllama.mockResolvedValue({ message: { content: 'Te sirve Auxiliar de Enfermería [1].' } });
 
     const resultado = await redactar('quiero cuidar enfermos', [ENFERMERIA]);
 
-    expect(resultado).toEqual({ respuesta: 'Te sirve [1].', modelo: MODELO_OLLAMA });
+    expect(resultado).toEqual({ respuesta: 'Te sirve Auxiliar de Enfermería [1].', modelo: MODELO_OLLAMA });
     expect(mockRpc).not.toHaveBeenCalled();
-    expect(mockExtraer).not.toHaveBeenCalled();
+    expect(mockAnalizar).not.toHaveBeenCalled();
     expect(mockOllama.mock.calls[0][1].messages[1].content)
       .toBe(mensajeUsuario('quiero cuidar enfermos', [ENFERMERIA]));
   });

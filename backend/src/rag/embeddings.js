@@ -58,6 +58,11 @@ function aVectorPg(vector) {
   return `[${vector.join(',')}]`;
 }
 
+/** Código de área de la sincronización ("juridico") -> texto legible. */
+function areaLegible(area) {
+  return config.areasLegibles[area] ?? area;
+}
+
 /**
  * Arma el texto que representa a un programa. Es lo que se convierte en
  * vector, así que incluye todo lo que un estudiante podría preguntar.
@@ -66,7 +71,7 @@ function textoPrograma(p) {
   const partes = [
     `Programa: ${p.nombre}`,
     p.tipo && `Tipo: ${p.tipo}`,
-    p.area_academica && `Área: ${p.area_academica}`,
+    p.area_academica && `Área: ${areaLegible(p.area_academica)}`,
     p.modalidad && `Modalidad: ${p.modalidad}`,
     p.duracion && `Duración: ${p.duracion}`,
     p.instituciones?.nombre && `Institución: ${p.instituciones.nombre}`,
@@ -77,4 +82,6 @@ function textoPrograma(p) {
   return partes.filter(Boolean).join('. ');
 }
 
-module.exports = { MODELO, DIMENSIONES, generarEmbeddings, aVectorPg, textoPrograma, llamarOllama };
+module.exports = {
+  MODELO, DIMENSIONES, generarEmbeddings, aVectorPg, textoPrograma, areaLegible, llamarOllama,
+};

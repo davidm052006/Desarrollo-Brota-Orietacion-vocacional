@@ -24,7 +24,7 @@ function imprimirProgramas(programas) {
   programas.forEach((p, i) => {
     const donde = [p.institucion, p.ciudad].filter(Boolean).join(', ');
     const extra = [p.modalidad, p.tipo].filter(Boolean).join(', ');
-    console.log(`  [${i + 1}] ${p.similitud.toFixed(2)}  ${p.nombre}${donde ? ` · ${donde}` : ''}${extra ? ` (${extra})` : ''}`);
+    console.log(`  [${i + 1}] ${p.similitud.toFixed(2)} (+${p.contraste.toFixed(2)})  ${p.nombre}${donde ? ` · ${donde}` : ''}${extra ? ` (${extra})` : ''}`);
   });
 }
 
@@ -45,14 +45,14 @@ async function main() {
   if (soloBusqueda) {
     const filtros = sinFiltros ? {} : await extraerFiltros(pregunta);
     console.log(`Filtros SQL: ${describirFiltros(filtros)}\n`);
-    console.log('Programas recuperados (similitud):');
+    console.log('Programas recuperados (similitud y contraste):');
     imprimirProgramas(await buscarProgramas(pregunta, { filtros }));
     return;
   }
 
   const { respuesta, programas, filtros, modelo } = await preguntar(pregunta, { sinFiltros });
   console.log(`Filtros SQL: ${describirFiltros(filtros)}\n`);
-  console.log('Programas recuperados (similitud):');
+  console.log('Programas recuperados (similitud y contraste):');
   imprimirProgramas(programas);
   console.log(`\nRespuesta (${modelo}, ${((Date.now() - t0) / 1000).toFixed(1)} s):\n${respuesta}\n`);
 }
