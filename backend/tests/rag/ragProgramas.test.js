@@ -31,7 +31,7 @@ jest.mock('@anthropic-ai/sdk', () => {
 const embeddingsReal = jest.requireActual('../../src/rag/embeddings');
 const {
   buscarProgramas, armarContexto, mensajeUsuario, redactar, preguntar, modeloGenerador,
-  MODELO_OLLAMA, MODELO_CLAUDE, SIN_MODELO, respuestaAnclada,
+  MODELO_OLLAMA, MODELO_CLAUDE, SIN_MODELO, respuestaAnclada, INSTRUCCIONES,
 } = require('../../src/rag/ragProgramas');
 
 const ENFERMERIA = {
@@ -181,11 +181,15 @@ describe('armarContexto', () => {
 
   test('numera los programas e incluye institución, ciudad y costo', () => {
     const contexto = armarContexto([ENFERMERIA]);
-    expect(contexto).toContain('<programa numero="1">');
-    expect(contexto).toContain('Nombre: Auxiliar de Enfermería');
+    expect(contexto).toContain('<programa numero="1">\nCita: [1]\nNombre: Auxiliar de Enfermería');
     expect(contexto).toContain('Institución: Centro Técnico Demo (Medellín)');
     expect(contexto).toMatch(/Costo de matrícula: \$1.200.000/);
     expect(contexto).not.toContain('Requisitos');
+  });
+
+  test('las instrucciones piden respetar el orden y el número de cada programa', () => {
+    expect(INSTRUCCIONES).toMatch(/mismo orden/);
+    expect(INSTRUCCIONES).toMatch(/No los reordenes ni los renumeres/);
   });
 });
 
